@@ -1,0 +1,4168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DER RESONANZRAUM – Synästhesie &amp; KI | TH Lübeck</title>
+
+  <!--
+    Schriftarten:
+    - Plus Jakarta Sans / Inter für ein weiches, ruhiges und hochwertiges Interface
+    - Instrument Serif (kursiv) für poetische Prompts & Vorlagen-Zitate
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ========================================================================
+       1. DESIGN-TOKENS & FARBWELT
+       Hier kannst du jederzeit Grundfarben, Glas-Deckkraft & Rundungen anpassen.
+       ======================================================================== */
+    :root {
+      --bg-0: #091017;
+      --bg-1: #0d1721;
+      --bg-2: #121e2a;
+
+      --glass: rgba(14, 24, 34, 0.64);
+      --glass-strong: rgba(10, 18, 26, 0.92);
+      --hairline: rgba(255, 255, 255, 0.10);
+      --hairline-bright: rgba(255, 255, 255, 0.22);
+
+      --text-main: #eff5fa;
+      --text-soft: rgba(226, 239, 248, 0.76);
+      --text-dim: rgba(226, 239, 248, 0.46);
+
+      --accent-cyan: #67e8f9;
+      --accent-warm: #fdba74;
+      --accent-mint: #6ee7b7;
+      --accent-lime: #d9f99d;
+      --accent-violet: #c4b5fd;
+
+      --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-ui: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-0);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ========================================================================
+       2. ATMOSPHÄRISCHER HINTERGRUND
+       ======================================================================== */
+    .bg-atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 85% 75% at 50% 44%, #121e2a 0%, #0d1721 52%, #091017 100%);
+    }
+
+    .bg-nebula {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(135px);
+      opacity: 0.22;
+      will-change: transform;
+    }
+
+    .bg-nebula.n1 {
+      width: 56vw;
+      height: 56vw;
+      max-width: 780px;
+      max-height: 780px;
+      top: -18%;
+      left: -10%;
+      background: radial-gradient(circle, #1e5268 0%, transparent 70%);
+    }
+
+    .bg-nebula.n2 {
+      width: 52vw;
+      height: 52vw;
+      max-width: 700px;
+      max-height: 700px;
+      bottom: -22%;
+      right: -12%;
+      background: radial-gradient(circle, #33435e 0%, transparent 70%);
+    }
+
+    .bg-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.026;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Fullscreen-Canvas für Parallax-Staub + pixelgenau zentrierte Raum-Schallwellen */
+    #spaceFxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    /* ========================================================================
+       3. SCHLANKER TOP-HEADER (FÜR DEN RESONANZRAUM)
+       ======================================================================== */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px clamp(16px, 3vw, 34px);
+      background: linear-gradient(180deg, rgba(9, 16, 23, 0.88) 0%, rgba(9, 16, 23, 0) 100%);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .top-bar.dimmed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: clamp(0.9rem, 1.3vw, 1.08rem);
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 0.64rem;
+      font-weight: 400;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-soft);
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.3s var(--ease-fluid);
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      color: var(--text-main);
+      border-color: var(--hairline-bright);
+      background: rgba(24, 38, 52, 0.82);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.active {
+      color: var(--text-main);
+      border-color: rgba(103, 232, 249, 0.45);
+      background: rgba(103, 232, 249, 0.12);
+    }
+
+    .radar-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: all 0.3s ease;
+    }
+
+    .pill-btn.active .radar-dot {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+    }
+
+    .thin-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 84px;
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .thin-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #eef6fb;
+      box-shadow: 0 0 10px rgba(103, 232, 249, 0.55);
+      cursor: pointer;
+    }
+
+    /* ========================================================================
+       4. BEGEHBARER 2D-RESONANZRAUM (PIXELGENAU ZENTRIERTE 0x0-ANKER)
+       ======================================================================== */
+    #spaceViewport {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      transition: opacity 0.55s var(--ease-fluid), transform 0.55s var(--ease-fluid);
+    }
+
+    #spaceViewport.grabbing {
+      cursor: grabbing;
+    }
+
+    #spaceViewport.in-focus {
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(1.05);
+    }
+
+    #spaceWorld {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* Jede Blase sitzt in einem 0x0-Ankerpunkt direkt auf (sx, sy) */
+    .space-bubble {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      overflow: visible;
+      pointer-events: auto;
+      will-change: transform;
+    }
+
+    .bubble-aura {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--b-size, 174px);
+      height: var(--b-size, 174px);
+      transform: translate(-50%, -50%) scale(1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 54% 46% 58% 42% / 46% 56% 44% 54%;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015) 68%, transparent 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 18px 52px rgba(0, 0, 0, 0.54),
+        inset 0 0 24px rgba(255, 255, 255, 0.05);
+      animation: organicBreathe var(--b-dur, 13s) ease-in-out infinite alternate;
+      transition: box-shadow 0.35s var(--ease-fluid), border-color 0.35s var(--ease-fluid);
+      will-change: transform;
+    }
+
+    .bubble-core {
+      width: calc(var(--b-size, 174px) - 16px);
+      height: calc(var(--b-size, 174px) - 16px);
+      border-radius: 50% 50% 54% 46% / 48% 54% 46% 52%;
+      overflow: hidden;
+      position: relative;
+      animation: organicBreathe calc(var(--b-dur, 13s) + 2s) ease-in-out infinite alternate-reverse;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .bubble-core img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.08);
+      filter: grayscale(100%) opacity(0.6);
+      will-change: filter;
+      pointer-events: none;
+    }
+
+    @keyframes organicBreathe {
+      0%   { border-radius: 54% 46% 58% 42% / 46% 56% 44% 54%; }
+      50%  { border-radius: 46% 54% 44% 56% / 56% 44% 54% 46%; }
+      100% { border-radius: 58% 42% 50% 50% / 48% 52% 46% 54%; }
+    }
+
+    /* Erst nach abgeschlossener Bewertung sichtbar (vorher komplett blind) */
+    .bubble-caption {
+      position: absolute;
+      left: 0;
+      top: calc(var(--b-size, 174px) / 2 + 16px);
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(10, 18, 26, 0.84);
+      border: 1px solid rgba(110, 231, 183, 0.32);
+      backdrop-filter: blur(12px);
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: var(--text-main);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .space-bubble.completed .bubble-caption {
+      display: inline-flex;
+    }
+
+    .bubble-check {
+      color: var(--accent-mint);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    /* Start-Hinweis unten mittig (blendet nach > 70px Bewegung dauerhaft aus) */
+    .start-hint {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 28;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: rgba(10, 18, 26, 0.82);
+      border: 1px solid var(--hairline-bright);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      max-width: calc(100% - 36px);
+      transition: opacity 0.7s var(--ease-fluid), transform 0.7s var(--ease-fluid);
+    }
+
+    .start-hint.dismissed {
+      opacity: 0;
+      transform: translateX(-50%) translateY(14px);
+    }
+
+    .drag-anim-track {
+      width: 44px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .drag-anim-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+      animation: dragSlide 2.2s var(--ease-fluid) infinite;
+    }
+
+    @keyframes dragSlide {
+      0%, 100% { transform: translateX(-12px); opacity: 0.45; }
+      50%      { transform: translateX(12px); opacity: 1; }
+    }
+
+    .start-hint p {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+
+    /* Minimap unten links + Zentrieren unten rechts */
+    .minimap-wrap {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      z-index: 25;
+      padding: 8px;
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: opacity 0.45s ease, transform 0.45s var(--ease-fluid), border-color 0.3s ease;
+    }
+
+    .minimap-wrap:hover {
+      border-color: var(--hairline-bright);
+    }
+
+    .minimap-wrap.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+
+    #minimapCanvas {
+      display: block;
+      width: 146px;
+      height: 96px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .center-fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 25;
+      transition: opacity 0.45s ease, transform 0.45s var(--ease-fluid);
+    }
+
+    .center-fab.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+
+    /* ========================================================================
+       5. FOKUS-ANSICHT (KOMPLETTANSICHT) MIT EIGENER SAUBERER TOP-BAR
+       ======================================================================== */
+    #focusStage {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(ellipse 85% 75% at 50% 42%, rgba(16, 29, 41, 0.96) 0%, rgba(9, 16, 23, 0.98) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+      transition: opacity 0.5s var(--ease-fluid), transform 0.5s var(--ease-fluid);
+      overflow-y: auto;
+    }
+
+    #focusStage.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Aufgeräumte Top-Bar ganz oben über dem gesamten Overlay */
+    .focus-top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px clamp(16px, 4vw, 44px);
+      background: linear-gradient(180deg, rgba(9, 16, 23, 0.95) 0%, rgba(9, 16, 23, 0.72) 78%, rgba(9, 16, 23, 0) 100%);
+      flex-shrink: 0;
+    }
+
+    .focus-back-btn {
+      appearance: none;
+      border: 1px solid var(--hairline-bright);
+      background: rgba(16, 28, 40, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.35s var(--ease-fluid);
+    }
+
+    .focus-back-btn.locked {
+      border-color: rgba(253, 186, 116, 0.36);
+      background: rgba(253, 186, 116, 0.08);
+      color: #fde6c8;
+      cursor: not-allowed;
+    }
+
+    .focus-back-btn.unlocked {
+      border-color: rgba(110, 231, 183, 0.62);
+      background: linear-gradient(135deg, rgba(110, 231, 183, 0.24), rgba(103, 232, 249, 0.16));
+      color: #ecfdf5;
+      box-shadow: 0 0 24px rgba(110, 231, 183, 0.28);
+    }
+
+    .focus-back-btn.unlocked:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 32px rgba(110, 231, 183, 0.44);
+    }
+
+    .focus-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--hairline);
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    .focus-step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    .focus-step-dot.done {
+      background: var(--accent-mint);
+      box-shadow: 0 0 10px var(--accent-mint);
+    }
+
+    /* Hauptbereich mit großzügigem Abstand nach oben */
+    .focus-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px clamp(16px, 4vw, 56px) 52px;
+    }
+
+    .focus-layout {
+      width: 100%;
+      max-width: 1240px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(350px, 0.92fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    /* --- LINKE / MITTLERE SPALTE: BÜHNE + AUDIO-PILLE + VORLAGEN-KARTE --- */
+    .lens-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding-top: 6px;
+    }
+
+    .focus-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .focus-sense-name {
+      font-size: clamp(1.25rem, 2.1vw, 1.7rem);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+    }
+
+    .focus-sense-sub {
+      font-size: 0.78rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      max-width: 420px;
+      line-height: 1.45;
+    }
+
+    .lens-stage {
+      position: relative;
+      width: clamp(296px, 34vw, 370px);
+      height: clamp(296px, 34vw, 370px);
+      margin: 26px 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #focusWaveCanvas {
+      position: absolute;
+      inset: -82px;
+      width: calc(100% + 164px);
+      height: calc(100% + 164px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .main-lens {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      z-index: 3;
+      overflow: hidden;
+      background: #091017;
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 0 0 7px rgba(11, 20, 29, 0.78),
+        0 0 0 8px rgba(255, 255, 255, 0.16);
+      touch-action: none;
+    }
+
+    .lens-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.6s var(--ease-fluid);
+      pointer-events: none;
+    }
+
+    /* Enthüllungs-Ebene (per clip-path von der Lupe geöffnet) */
+    .reveal-origin-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      clip-path: circle(0px at 50% 50%);
+      -webkit-clip-path: circle(0px at 50% 50%);
+      background: #0c161f;
+    }
+
+    .reveal-origin-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /*
+      RUNDUNGS-ANGEPASSTER TEXT-PROMPT (STRIKT IM LINKEN FREIEN HALBMOND):
+      Bleibt mit sauberem Abstand weg vom Außenrand, vom zentralen Drehknopf
+      und vom rechten 3-Wege-Dial – kein Buchstabe wird je verdeckt!
+    */
+    .origin-prompt-card {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 24% 50%, rgba(22, 39, 53, 0.98) 0%, rgba(10, 18, 26, 0.99) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .origin-prompt-safe {
+      width: 44%;
+      padding: 18% 10px 18% 13%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .origin-prompt-tag {
+      font-size: 0.55rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--accent-warm);
+    }
+
+    .origin-prompt-body {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(0.76rem, 1.05vw, 0.92rem);
+      line-height: 1.38;
+      color: #f6f2ea;
+    }
+
+    /* Leuchtender Lupen-Ring */
+    .loupe-ring {
+      position: absolute;
+      width: 144px;
+      height: 144px;
+      border-radius: 50%;
+      z-index: 9;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      border: 1.8px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 0 28px rgba(103, 232, 249, 0.55),
+        inset 0 0 18px rgba(255, 255, 255, 0.18);
+    }
+
+    .loupe-tag {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.58rem;
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(9, 16, 23, 0.94);
+      border: 1px solid var(--hairline-bright);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    /* Gebogener 3-Wege-Dial rechts in der Linse */
+    .dial-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .dial-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .dial-wedge {
+      cursor: pointer;
+      pointer-events: auto;
+      transition: filter 0.3s ease;
+    }
+
+    .dial-wedge:hover {
+      filter: brightness(1.15);
+    }
+
+    .dial-label {
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-anchor: middle;
+      pointer-events: none;
+      fill: #0f1922;
+    }
+
+    .dial-label.light {
+      fill: #eef5fa;
+    }
+
+    .dial-pivot-group {
+      transform-origin: 200px 200px;
+      transition: transform 0.55s var(--ease-fluid);
+      pointer-events: none;
+    }
+
+    /* Direkter Ein-/Aus-Schalter für die Enthüllungs-Linse am unteren Rand der Blase */
+    .bubble-loupe-btn {
+      position: absolute;
+      bottom: -19px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      appearance: none;
+      border: 1px solid rgba(103, 232, 249, 0.52);
+      background: rgba(10, 18, 26, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(103, 232, 249, 0.18);
+      transition: all 0.3s var(--ease-fluid);
+    }
+
+    .bubble-loupe-btn.visible {
+      display: inline-flex;
+      animation: softFadeUp 0.4s var(--ease-fluid);
+    }
+
+    .bubble-loupe-btn:hover {
+      border-color: rgba(103, 232, 249, 0.85);
+      transform: translateX(-50%) translateY(-1px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 24px rgba(103, 232, 249, 0.34);
+    }
+
+    .bubble-loupe-btn.active {
+      background: linear-gradient(135deg, #67e8f9, #a5f3fc);
+      border-color: transparent;
+      color: #081218;
+      box-shadow: 0 8px 26px rgba(103, 232, 249, 0.45);
+    }
+
+    /* Zentrierte Audio-Pille mit großzügigem Abstand unter den Schallwellen */
+    .audio-control-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 4;
+    }
+
+    .audio-play-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.3s var(--ease-fluid);
+    }
+
+    .audio-play-btn:hover {
+      background: rgba(103, 232, 249, 0.18);
+      border-color: rgba(103, 232, 249, 0.5);
+    }
+
+    .audio-play-btn.playing {
+      background: rgba(103, 232, 249, 0.24);
+      border-color: rgba(103, 232, 249, 0.65);
+      color: #fff;
+    }
+
+    /* Immer komplett lesbare Glas-Vorlagenkarte unter der Bühne */
+    .revealed-origin-card {
+      width: 100%;
+      max-width: 410px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid rgba(103, 232, 249, 0.34);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      animation: softFadeUp 0.4s var(--ease-fluid);
+    }
+
+    .revealed-origin-card.visible {
+      display: flex;
+    }
+
+    .revealed-origin-eyebrow {
+      font-size: 0.63rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
+
+    .revealed-origin-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.44;
+      color: var(--text-main);
+    }
+
+    /* --- RECHTE SPALTE: SINNES-KOMPASS + KARTEN MIT SAUBEREN ABSTÄNDEN --- */
+    .compass-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    /*
+      WICHTIG FÜR ABSTÄNDE:
+      Das untere Label ("weich") sitzt bei bottom: -24px.
+      Durch margin-bottom: 58px entsteht ein garantierter, luftiger Abstand
+      von ~34px–38px zwischen "weich" und dem Kasten darunter!
+    */
+    .radar-shell {
+      position: relative;
+      width: clamp(240px, 24vw, 296px);
+      height: clamp(240px, 24vw, 296px);
+      margin-top: 24px;
+      margin-bottom: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: box-shadow 0.4s ease;
+    }
+
+    .radar-shell.attention-pulse,
+    .rating-module.attention-pulse {
+      box-shadow: 0 0 0 2px rgba(253, 186, 116, 0.78), 0 0 32px rgba(253, 186, 116, 0.35);
+    }
+
+    #radarCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .radar-axis-label {
+      position: absolute;
+      font-size: 0.74rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      color: var(--text-soft);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .radar-axis-label.top    { top: -24px; left: 50%; transform: translateX(-50%); }
+    .radar-axis-label.bottom { bottom: -24px; left: 50%; transform: translateX(-50%); }
+    .radar-axis-label.left   { left: -14px; top: 50%; transform: translate(-100%, -50%); }
+    .radar-axis-label.right  { right: -14px; top: 50%; transform: translate(100%, -50%); }
+
+    .submission-card {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 22px;
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* Vorgeschlagene Sinne (Glas-Chips) */
+    .sense-suggest-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sense-toggle-all {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--accent-cyan);
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      opacity: 0.88;
+    }
+
+    .sense-toggle-all:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+
+    .sense-chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .sense-chip {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-soft);
+      font-family: var(--font-ui);
+      font-size: 0.73rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s var(--ease-fluid);
+    }
+
+    .sense-chip:hover {
+      color: var(--text-main);
+      border-color: var(--hairline-bright);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .sense-chip.selected {
+      color: #081218;
+      font-weight: 500;
+      background: var(--chip-accent, var(--accent-cyan));
+      border-color: transparent;
+      box-shadow: 0 0 16px rgba(103, 232, 249, 0.38);
+    }
+
+    .input-label {
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: var(--text-soft);
+      line-height: 1.4;
+    }
+
+    .glass-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 11px 14px;
+      color: #fff;
+      font-family: var(--font-ui);
+      font-size: 0.83rem;
+      font-weight: 400;
+      outline: none;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .glass-input:focus {
+      border-color: rgba(103, 232, 249, 0.58);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .primary-action-btn {
+      appearance: none;
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      background: linear-gradient(135deg, rgba(103, 232, 249, 0.22), rgba(253, 186, 116, 0.16));
+      color: #fff;
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-fluid);
+    }
+
+    .primary-action-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(103, 232, 249, 0.34), rgba(253, 186, 116, 0.26));
+      border-color: rgba(255, 255, 255, 0.52);
+      transform: translateY(-1px);
+    }
+
+    .primary-action-btn:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+    }
+
+    /* --- NACH ABGABE: AUFLÖSUNG, ENTHÜLLUNGS-LINSE & PFLICHT-BEWERTUNG --- */
+    .post-submit-info {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: softFadeUp 0.5s var(--ease-fluid);
+    }
+
+    .post-submit-info.visible {
+      display: flex;
+    }
+
+    .guess-feedback-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-soft);
+    }
+
+    .guess-feedback-pill.hit {
+      border-color: rgba(110, 231, 183, 0.55);
+      background: rgba(110, 231, 183, 0.15);
+      color: var(--accent-mint);
+    }
+
+    .result-desc {
+      font-size: 0.78rem;
+      font-weight: 300;
+      line-height: 1.48;
+      color: var(--text-soft);
+    }
+
+    .ref-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.71rem;
+      color: var(--text-dim);
+    }
+
+    .ref-dot-sample {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(103, 232, 249, 0.45);
+      flex-shrink: 0;
+    }
+
+    /* Prominente Aufforderung zur Enthüllungs-Linse */
+    .lens-callout-card {
+      padding: 15px 16px;
+      border-radius: 17px;
+      background: linear-gradient(145deg, rgba(103, 232, 249, 0.12), rgba(253, 186, 116, 0.08));
+      border: 1px solid rgba(103, 232, 249, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: calloutGlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes calloutGlow {
+      0%, 100% { border-color: rgba(103, 232, 249, 0.34); box-shadow: 0 0 16px rgba(103, 232, 249, 0.08); }
+      50%      { border-color: rgba(103, 232, 249, 0.68); box-shadow: 0 0 26px rgba(103, 232, 249, 0.22); }
+    }
+
+    .lens-callout-eyebrow {
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
+
+    .lens-callout-text {
+      font-size: 0.75rem;
+      font-weight: 300;
+      line-height: 1.46;
+      color: var(--text-main);
+    }
+
+    .loupe-primary-btn {
+      appearance: none;
+      border: 1px solid rgba(103, 232, 249, 0.7);
+      background: linear-gradient(135deg, rgba(103, 232, 249, 0.26), rgba(253, 186, 116, 0.18));
+      color: #fff;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s var(--ease-fluid);
+    }
+
+    .loupe-primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(103, 232, 249, 0.35);
+    }
+
+    .loupe-primary-btn.active {
+      background: linear-gradient(135deg, #67e8f9, #a5f3fc);
+      color: #081218;
+      border-color: transparent;
+    }
+
+    .discovery-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .disc-badge {
+      appearance: none;
+      font-family: var(--font-ui);
+      font-size: 0.67rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline);
+      color: var(--text-dim);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .disc-badge:hover {
+      border-color: var(--hairline-bright);
+      color: var(--text-main);
+    }
+
+    .disc-badge.found {
+      background: rgba(110, 231, 183, 0.16);
+      border-color: rgba(110, 231, 183, 0.55);
+      color: var(--accent-mint);
+    }
+
+    /* --- BEWERTUNGS-MODUL (SYNCHRONISIERT MIT 3-WEGE-DIAL + TAG-HINWEIS) --- */
+    .rating-module {
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: box-shadow 0.4s ease;
+    }
+
+    .rating-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .rating-tab-btn {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-soft);
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 8px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.25s var(--ease-fluid);
+    }
+
+    .rating-tab-btn:hover {
+      border-color: var(--hairline-bright);
+      color: var(--text-main);
+    }
+
+    .rating-tab-btn.active {
+      border-color: rgba(103, 232, 249, 0.58);
+      background: rgba(103, 232, 249, 0.14);
+      color: #fff;
+    }
+
+    .tab-status-icon {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .tab-status-icon.done {
+      color: var(--accent-mint);
+    }
+
+    .rating-scale-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rating-question {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .rating-scale-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rating-scale-end {
+      font-size: 0.64rem;
+      color: var(--text-dim);
+    }
+
+    .rating-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rating-dot-btn {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-soft);
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.22s var(--ease-fluid);
+    }
+
+    .rating-dot-btn:hover {
+      border-color: var(--accent-cyan);
+      color: #fff;
+      transform: scale(1.08);
+    }
+
+    .rating-dot-btn.filled {
+      background: linear-gradient(135deg, #67e8f9, #a5f3fc);
+      border-color: transparent;
+      color: #081218;
+      box-shadow: 0 0 14px rgba(103, 232, 249, 0.45);
+    }
+
+    /* Frage & Info-Hinweis zu den Ästhetik-Tags */
+    .tags-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tags-question {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .tags-hint {
+      font-size: 0.69rem;
+      font-weight: 300;
+      line-height: 1.44;
+      color: var(--text-dim);
+    }
+
+    .rating-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .rating-tag-btn {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-soft);
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .rating-tag-btn:hover {
+      color: var(--text-main);
+      border-color: var(--hairline-bright);
+    }
+
+    .rating-tag-btn.active {
+      color: #081218;
+      font-weight: 500;
+      border-color: transparent;
+      background: var(--accent-warm);
+      box-shadow: 0 0 12px rgba(253, 186, 116, 0.35);
+    }
+
+    .next-unrated-btn {
+      appearance: none;
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      background: rgba(103, 232, 249, 0.10);
+      color: var(--accent-cyan);
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .next-unrated-btn.visible {
+      display: inline-flex;
+    }
+
+    .next-unrated-btn:hover {
+      background: rgba(103, 232, 249, 0.2);
+      color: #fff;
+    }
+
+    @keyframes softFadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========================================================================
+       6. OVERLAYS: PROTOKOLL & LIVE-STUDIO
+       ======================================================================== */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 10, 15, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .overlay-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .protocol-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -48%) scale(0.96);
+      z-index: 90;
+      width: min(880px, calc(100% - 28px));
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 26px;
+      border-radius: 26px;
+      background: var(--glass-strong);
+      border: 1px solid var(--hairline-bright);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.4s var(--ease-fluid);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .protocol-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .protocol-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .protocol-kpi-card {
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .protocol-kpi-val {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .protocol-kpi-lbl {
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .method-compare-box {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .method-bar-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .method-bar-row {
+      display: grid;
+      grid-template-columns: 94px 1fr 58px;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.76rem;
+    }
+
+    .method-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .method-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.65s var(--ease-fluid);
+    }
+
+    .method-top-tags {
+      font-size: 0.66rem;
+      color: var(--text-dim);
+      padding-left: 106px;
+    }
+
+    .protocol-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.77rem;
+    }
+
+    .protocol-table th, .protocol-table td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: middle;
+    }
+
+    .protocol-table th {
+      font-weight: 500;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+    }
+
+    .inline-lens-link {
+      appearance: none;
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      background: rgba(103, 232, 249, 0.12);
+      color: var(--accent-cyan);
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .inline-lens-link:hover {
+      background: rgba(103, 232, 249, 0.24);
+      color: #fff;
+    }
+
+    .studio-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 95;
+      width: min(450px, 100%);
+      height: 100vh;
+      overflow-y: auto;
+      padding: 24px;
+      background: #0b141d;
+      border-left: 1px solid var(--hairline);
+      transform: translateX(100%);
+      transition: transform 0.45s var(--ease-fluid);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .studio-drawer.open {
+      transform: translateX(0);
+    }
+
+    .studio-section {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.028);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .studio-section h4 {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 120;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(10, 18, 26, 0.96);
+      border: 1px solid var(--hairline-bright);
+      color: #fff;
+      font-size: 0.77rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s var(--ease-fluid);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      text-align: center;
+      max-width: calc(100% - 32px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ========================================================================
+       7. RESPONSIVE ANPASSUNG (DESKTOP, TABLET, SMARTPHONE)
+       ======================================================================== */
+    @media (max-width: 980px) {
+      .focus-layout {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .radar-shell {
+        width: clamp(204px, 46vw, 260px);
+        height: clamp(204px, 46vw, 260px);
+      }
+      .radar-axis-label.left  { left: -12px; transform: translate(-100%, -50%); }
+      .radar-axis-label.right { right: -12px; transform: translate(100%, -50%); }
+    }
+
+    @media (max-width: 640px) {
+      .brand-sub { display: none; }
+      .pill-btn { padding: 7px 11px; font-size: 0.68rem; }
+      .focus-top-bar { padding: 14px 16px; }
+      .focus-step-pill { display: none; }
+      .lens-stage {
+        width: min(290px, 82vw);
+        height: min(290px, 82vw);
+        margin: 16px 0 28px;
+      }
+      #focusWaveCanvas {
+        inset: -48px;
+        width: calc(100% + 96px);
+        height: calc(100% + 96px);
+      }
+      .radar-shell {
+        width: clamp(178px, 50vw, 218px);
+        height: clamp(178px, 50vw, 218px);
+      }
+      .radar-axis-label {
+        font-size: 0.69rem;
+        letter-spacing: 0.07em;
+      }
+      .radar-axis-label.left  { left: -9px; transform: translate(-100%, -50%); }
+      .radar-axis-label.right { right: -9px; transform: translate(100%, -50%); }
+      .start-hint p { white-space: normal; text-align: center; }
+      .protocol-kpi-grid { grid-template-columns: 1fr; }
+      .method-top-tags { padding-left: 0; }
+      .minimap-wrap { bottom: 14px; left: 14px; padding: 6px; }
+      #minimapCanvas { width: 102px; height: 68px; }
+      .center-fab { bottom: 14px; right: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Atmosphärischer Hintergrund -->
+  <div class="bg-atmosphere" aria-hidden="true">
+    <div class="bg-nebula n1"></div>
+    <div class="bg-nebula n2"></div>
+  </div>
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <!-- Fullscreen-Canvas für Parallax-Staub & pixelgenau zentrierte Raum-Schallwellen -->
+  <canvas id="spaceFxCanvas" aria-hidden="true"></canvas>
+
+  <!-- ========================================================================
+       SCHLANKER TOP-HEADER
+       ======================================================================== -->
+  <header class="top-bar" id="mainTopBar">
+    <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+      <span class="brand-title">Der Resonanzraum</span>
+      <span class="brand-sub">TH Lübeck | ITD5 – Synästhesie &amp; KI</span>
+    </div>
+
+    <div class="nav-pills">
+      <button type="button" class="pill-btn active" id="spaceNavBtn">Resonanz-Feld</button>
+      <button type="button" class="pill-btn" id="openProtocolBtn">
+        Protokoll <span id="protocolCount" style="opacity:0.72;">(0/10)</span>
+      </button>
+      <button type="button" class="pill-btn" id="openStudioBtn">+ Studio</button>
+      <button type="button" class="pill-btn active" id="audioRadarToggleBtn" title="Klang-Radar im Raum ein/aus">
+        <span class="radar-dot"></span>
+        <span id="audioRadarLabel">Audio-Radar: Ein</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       BEGEHBARER 2D-RESONANZRAUM
+       ======================================================================== -->
+  <div id="spaceViewport" aria-label="Begehbarer Resonanzraum">
+    <div id="spaceWorld"></div>
+  </div>
+
+  <!-- Start-Hinweis unten mittig (blendet nach > 70px Bewegung dauerhaft aus) -->
+  <div class="start-hint" id="startHint" role="status">
+    <div class="drag-anim-track"><div class="drag-anim-dot"></div></div>
+    <p>Klicke ins Leere und ziehe, um den Resonanzraum zu erkunden</p>
+  </div>
+
+  <!-- Minimap unten links -->
+  <div class="minimap-wrap" id="minimapWrap" title="Klicke auf die Minimap, um direkt dorthin zu gleiten">
+    <canvas id="minimapCanvas" width="146" height="96"></canvas>
+  </div>
+
+  <!-- Zentrieren-Button unten rechts -->
+  <div class="center-fab" id="centerFab">
+    <button type="button" class="pill-btn" id="centerSpaceBtn">Zentrieren</button>
+  </div>
+
+  <!-- ========================================================================
+       FOKUS-ANSICHT (KOMPLETTANSICHT)
+       ======================================================================== -->
+  <section id="focusStage" aria-label="Fokus-Ansicht">
+    <!-- Aufgeräumte Top-Bar mit sauberem Abstand über der gesamten Ansicht -->
+    <div class="focus-top-bar">
+      <button type="button" class="focus-back-btn locked" id="focusBackBtn">
+        <span id="focusBackText">🔒 Erst einordnen &amp; bewerten</span>
+      </button>
+      <div class="focus-step-pill" id="focusStepPill">
+        <span class="focus-step-dot" id="focusStepDot"></span>
+        <span id="focusStepText">Schritt 1 von 2 · Blind einordnen</span>
+      </div>
+    </div>
+
+    <div class="focus-body">
+      <div class="focus-layout">
+        <!-- LINKE / MITTLERE SPALTE: RUNDE BÜHNE + AUDIO-PILLE + VORLAGEN-KARTE -->
+        <div class="lens-column">
+          <div class="focus-header">
+            <h1 class="focus-sense-name" id="focusSenseTitle">Impuls I</h1>
+            <span class="focus-sense-sub" id="focusSenseSub">Erkunde rechts die 3 Varianten &amp; verorte dein Gefühl im Kompass</span>
+          </div>
+
+          <div class="lens-stage">
+            <canvas id="focusWaveCanvas"></canvas>
+
+            <div class="main-lens" id="mainLens">
+              <img id="lensImgA" class="lens-img" alt="Abstrakte Sinnes-Visualisierung" style="opacity: 1;" />
+              <img id="lensImgB" class="lens-img" alt="Abstrakte Sinnes-Visualisierung" style="opacity: 0;" />
+
+              <!-- Enthüllungs-Ebene (Text-Prompt im linken Halbmond, Handskizze oder Originalfoto) -->
+              <div class="reveal-origin-layer" id="revealOriginLayer"></div>
+
+              <!-- Leuchtender Lupenring -->
+              <div class="loupe-ring" id="loupeRing">
+                <span class="loupe-tag" id="loupeTag">URSPRUNG</span>
+              </div>
+
+              <!-- Gebogener 3-Wege-Dial rechts in der runden Bühne -->
+              <div class="dial-overlay">
+                <svg class="dial-svg" viewBox="0 0 400 400" id="dialSvg">
+                  <defs>
+                    <linearGradient id="chromeRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#e8f1f7" stop-opacity="0.88" />
+                      <stop offset="50%" stop-color="#7c8f9c" stop-opacity="0.65" />
+                      <stop offset="100%" stop-color="#dce7ee" stop-opacity="0.82" />
+                    </linearGradient>
+                    <linearGradient id="glassPivot" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+                      <stop offset="100%" stop-color="#9fb1be" stop-opacity="0.9" />
+                    </linearGradient>
+                    <clipPath id="wedgeClip0"><path id="wedgePath0" /></clipPath>
+                    <clipPath id="wedgeClip1"><path id="wedgePath1" /></clipPath>
+                    <clipPath id="wedgeClip2"><path id="wedgePath2" /></clipPath>
+                  </defs>
+
+                  <g id="dialWedgesGroup"></g>
+                  <path id="dialOuterArc" fill="none" stroke="url(#chromeRim)" stroke-width="2.6" />
+
+                  <g id="dialPivotGroup" class="dial-pivot-group">
+                    <circle cx="200" cy="200" r="22" fill="rgba(12,21,28,0.56)" stroke="rgba(255,255,255,0.34)" stroke-width="1" />
+                    <line x1="200" y1="200" x2="244" y2="200" stroke="url(#glassPivot)" stroke-width="4.4" stroke-linecap="round" />
+                    <circle cx="200" cy="200" r="10" fill="url(#glassPivot)" stroke="rgba(255,255,255,0.9)" stroke-width="1.4" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Direkter Ein-/Aus-Schalter für die Enthüllungs-Linse direkt an der Blase -->
+            <button type="button" class="bubble-loupe-btn" id="bubbleLoupeBtn" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span id="bubbleLoupeBtnText">Linse: Aus</span>
+            </button>
+          </div>
+
+          <!-- Audio-Steuerung unter der Bühne (startet PAUSIERT) -->
+          <div class="audio-control-bar">
+            <button type="button" class="audio-play-btn" id="focusPlayBtn">
+              <span id="focusPlayIcon">▶</span>
+              <span id="focusPlayLabel">Klang abspielen</span>
+            </button>
+            <input type="range" id="focusVolumeSlider" class="thin-slider" min="0" max="100" value="75" aria-label="Fokus-Lautstärke" />
+          </div>
+
+          <!-- Immer komplett lesbare Vorlagen-Glaskarte unter der Bühne -->
+          <div class="revealed-origin-card" id="revealedOriginCard">
+            <span class="revealed-origin-eyebrow" id="revealedOriginEyebrow">Entdeckte Vorlage</span>
+            <p class="revealed-origin-text" id="revealedOriginText"></p>
+          </div>
+        </div>
+
+        <!-- RECHTE SPALTE: SINNES-KOMPASS + FORMULAR / AUFLÖSUNG + BEWERTUNG -->
+        <div class="compass-column">
+          <div class="radar-shell" id="radarShell">
+            <span class="radar-axis-label top" id="axisLabelTop">spitz</span>
+            <span class="radar-axis-label bottom" id="axisLabelBottom">weich</span>
+            <span class="radar-axis-label left" id="axisLabelLeft">kalt</span>
+            <span class="radar-axis-label right" id="axisLabelRight">glühend</span>
+            <canvas id="radarCanvas"></canvas>
+          </div>
+
+          <div class="submission-card">
+            <!-- VOR ABGABE -->
+            <div id="preSubmitArea" style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="sense-suggest-head">
+                <span class="input-label" style="font-weight: 500; color: var(--text-main);">Welcher Sinn schwingt hier mit?</span>
+                <button type="button" class="sense-toggle-all" id="toggleAllSensesBtn">Alle 10 zeigen</button>
+              </div>
+              <div class="sense-chips-grid" id="senseChipsGrid"></div>
+
+              <label for="extraInput" class="input-label" style="margin-top: 2px;">
+                Spontane Notiz / eigenes Gefühl (optional)
+              </label>
+              <input
+                type="text"
+                id="extraInput"
+                class="glass-input"
+                maxlength="90"
+                placeholder="z. B. scharf, warm, wie Regen, kratzig..."
+              />
+
+              <button type="button" class="primary-action-btn" id="submitSenseBtn" disabled>
+                Einordnung festhalten &amp; Enthüllen →
+              </button>
+            </div>
+
+            <!-- NACH ABGABE -->
+            <div class="post-submit-info" id="postSubmitArea">
+              <div class="guess-feedback-pill" id="guessFeedbackPill"></div>
+              <p class="result-desc" id="postSubmitSummary"></p>
+              <div class="ref-legend">
+                <span class="ref-dot-sample"></span>
+                <span>Schimmernde Punkte im Kompass: Orientierung anderer Proband:innen</span>
+              </div>
+
+              <!-- Prominente Aufforderung zur Enthüllungs-Linse -->
+              <div class="lens-callout-card">
+                <span class="lens-callout-eyebrow">Schau hinter die KI</span>
+                <p class="lens-callout-text">
+                  Aktiviere die <strong>Enthüllungs-Linse</strong> und fahre über das Bild, um Text-Prompt, Handskizze &amp; Originalfoto freizulegen.
+                </p>
+                <button type="button" class="loupe-primary-btn" id="loupeToggleBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <span id="loupeBtnText">Enthüllungs-Linse aktivieren</span>
+                </button>
+                <div class="discovery-badges" id="discoveryBadges"></div>
+              </div>
+
+              <!-- Bewertungs-Modul für alle 3 KI-Varianten (synchron zum Dial) -->
+              <div class="rating-module" id="ratingModule">
+                <div class="rating-tabs" id="ratingTabs"></div>
+
+                <div class="rating-scale-block">
+                  <span class="rating-question" id="ratingQuestion">Wie gut trifft dieses KI-Bild den Sinneseindruck?</span>
+                  <div class="rating-scale-row">
+                    <span class="rating-scale-end">1 · gar nicht</span>
+                    <div class="rating-dots" id="ratingDots"></div>
+                    <span class="rating-scale-end">5 · sehr stark</span>
+                  </div>
+                </div>
+
+                <!-- Klare Leitfrage & Info-Hinweis zu den Merkmal-Chips -->
+                <div class="tags-section">
+                  <span class="tags-question">Wie wirkt die Ästhetik dieser Umsetzung auf dich?</span>
+                  <p class="tags-hint">
+                    Wähle optional passende Eindrücke – so können wir später auswerten, wo echte Sinnlichkeit entsteht und wo die KI eher glatt oder klischeehaft bleibt.
+                  </p>
+                  <div class="rating-tags-row" id="ratingTagsRow"></div>
+                </div>
+
+                <button type="button" class="next-unrated-btn" id="nextUnratedBtn">
+                  Nächste unbewertete Variante →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       OVERLAYS: PROTOKOLL & LIVE-STUDIO
+       ======================================================================== -->
+  <div class="overlay-backdrop" id="overlayBackdrop"></div>
+
+  <div class="protocol-modal" id="protocolModal" role="dialog" aria-label="Protokoll und Auswertung">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <div>
+        <h2 style="font-size: 1.04rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;">Auswertung &amp; Protokoll</h2>
+        <p style="font-size: 0.74rem; color: var(--text-dim); margin-top: 2px;">Methoden-Vergleich (Text-KI vs. Skizzen-KI vs. Foto-KI) &amp; Export</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="pill-btn" id="exportCsvBtn">CSV (Excel)</button>
+        <button type="button" class="pill-btn" id="exportJsonBtn">JSON Export</button>
+        <button type="button" class="pill-btn" id="resetAllBtn">Zurücksetzen</button>
+        <button type="button" class="pill-btn" id="closeProtocolBtn">Schließen</button>
+      </div>
+    </div>
+
+    <div class="protocol-kpi-grid" id="protocolKpiGrid"></div>
+    <div class="method-compare-box" id="methodCompareBox"></div>
+
+    <div style="overflow-x: auto;">
+      <table class="protocol-table">
+        <thead>
+          <tr>
+            <th>Sinn</th>
+            <th>Tipp</th>
+            <th>Kompass</th>
+            <th>Score (T / S / F)</th>
+            <th>Notiz</th>
+            <th>Aktion</th>
+          </tr>
+        </thead>
+        <tbody id="protocolTableBody">
+          <tr><td colspan="6" style="color: var(--text-dim); text-align: center; padding: 22px;">Noch keine Sinne abgeschlossen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <aside class="studio-drawer" id="studioDrawer" aria-label="Live-Studio">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h2 style="font-size: 1rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;">+ Studio</h2>
+        <p style="font-size: 0.73rem; color: var(--text-dim);">Achsen, eigene Bilder &amp; Audios live testen</p>
+      </div>
+      <button type="button" class="pill-btn" id="closeStudioBtn">Schließen</button>
+    </div>
+
+    <div class="studio-section">
+      <h4>Sinnes-Kompass Achsen</h4>
+      <div class="field-grid-2">
+        <label class="field-label">Oben<input type="text" id="stAxisTop" class="glass-input" value="spitz" /></label>
+        <label class="field-label">Unten<input type="text" id="stAxisBottom" class="glass-input" value="weich" /></label>
+        <label class="field-label">Links<input type="text" id="stAxisLeft" class="glass-input" value="kalt" /></label>
+        <label class="field-label">Rechts<input type="text" id="stAxisRight" class="glass-input" value="glühend" /></label>
+      </div>
+      <button type="button" class="pill-btn" id="applyAxesBtn" style="justify-content: center;">Achsen übernehmen</button>
+    </div>
+
+    <form id="studioForm" class="studio-section">
+      <h4>Sinn ergänzen oder überschreiben</h4>
+      <label class="field-label">Bestehenden Sinn überschreiben (optional)
+        <select id="stTargetSense" class="glass-input">
+          <option value="__new__">+ Als neuen Sinn anlegen</option>
+        </select>
+      </label>
+      <label class="field-label">Name *<input type="text" id="stName" class="glass-input" required placeholder="z. B. Kiefernnadeln" /></label>
+      <label class="field-label">Text-Prompt (für Enthüllungs-Linse)<input type="text" id="stPrompt" class="glass-input" placeholder="Euer sinnlicher Prompt..." /></label>
+      <div class="field-grid-2">
+        <label class="field-label">Aura-Farbe<input type="color" id="stColor" value="#8be0a4" style="height: 34px; width: 100%; background: transparent; border: none;" /></label>
+        <label class="field-label">Fallback-Klang
+          <select id="stAudioType" class="glass-input">
+            <option value="sauer">Sauer (spitz)</option>
+            <option value="wolle">Wolle (kratzig)</option>
+            <option value="regen">Sommerregen (weich)</option>
+            <option value="metall">Kaltes Metall</option>
+            <option value="wiese">Frische Wiese</option>
+            <option value="wachs">Warmes Kerzenwachs</option>
+            <option value="schnee">Knirschender Schnee</option>
+            <option value="salz">Meersalz</option>
+            <option value="kaffee">Gerösteter Kaffee</option>
+            <option value="samt">Samt im Dunkeln</option>
+          </select>
+        </label>
+      </div>
+      <label class="field-label">Bild 1: Text-KI<input type="file" id="stImgText" accept="image/*" /></label>
+      <label class="field-label">Bild 2: Skizzen-KI<input type="file" id="stImgSketch" accept="image/*" /></label>
+      <label class="field-label">Original-Skizze (Linse)<input type="file" id="stImgOrigSketch" accept="image/*" /></label>
+      <label class="field-label">Bild 3: Foto-KI<input type="file" id="stImgPhoto" accept="image/*" /></label>
+      <label class="field-label">Original-Foto (Linse)<input type="file" id="stImgOrigPhoto" accept="image/*" /></label>
+      <label class="field-label">Eigene Audio-Datei (MP3/WAV)<input type="file" id="stAudioFile" accept="audio/*" /></label>
+      <div style="display: flex; gap: 8px; margin-top: 4px;">
+        <button type="submit" class="primary-action-btn" style="flex: 1;">Übernehmen</button>
+        <button type="button" class="pill-btn" id="copyConfigBtn" title="Fertigen JS-Codeblock für SINNES_DATENBANK kopieren">Code kopieren</button>
+      </div>
+    </form>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. SCHNELLE HAUPT-EINSTELLUNGEN
+       ========================================================================== */
+    // Wenn true: Nutzer müssen einen geöffneten Sinn erst einordnen UND alle 3
+    // KI-Varianten (Text-KI, Skizzen-KI, Foto-KI) bewerten, bevor sie zurück können.
+    // Tipp für Präsentationen: Mit [Shift + Esc] kommst du als Notausgang jederzeit raus!
+    const BEWERTUNG_PFLICHT = true;
+
+    // Hier könnt ihr jederzeit die 4 Achsen-Wörter & Farben des Kompasses anpassen:
+    const KOMPASS_ACHSEN = {
+      oben:   { label: "spitz",   farbe: "#d9f99d" },
+      unten:  { label: "weich",   farbe: "#c4b5fd" },
+      links:  { label: "kalt",    farbe: "#67e8f9" },
+      rechts: { label: "glühend", farbe: "#fdba74" }
+    };
+
+    /* ==========================================================================
+       2. SINNES-DATENBANK (10 ORGANISCH VERTEILTE SINNE)
+       So ergänzt oder ersetzt ihr später eure echten Medien:
+       - Legt neben diese HTML-Datei die Ordner "bilder/" und "audio/".
+       - Tragt den jeweiligen Pfad ein (z. B. bildUrl: "bilder/sauer_text.jpg").
+       - Solange bildUrl leer ("") ist, erzeugt die App automatisch abstrakte
+         Platzhalter-Kunst ohne wörtliche Gegenstände.
+       - Alle 10 Positionen (x, y) liegen in einer 2600x1700-Welt mit > 440px
+         Abstand, sodass sich die Sound-Radien (190px) NIEMALS überschneiden.
+       ========================================================================== */
+    const WORLD_W = 2600;
+    const WORLD_H = 1700;
+    const R_SOUND = 190;
+
+    const SINNES_DATENBANK = [
+      {
+        id: "sauer",
+        roemisch: "I",
+        name: "Sauer (Zitrone)",
+        farbe: "#d9f99d",
+        x: 980, y: 660,
+        soundTyp: "sauer",
+        audioUrl: "",
+        kompassReferenz: [{ x: -0.14, y: 0.78 }, { x: 0.14, y: 0.70 }, { x: -0.02, y: 0.85 }],
+        textPrompt: "Ein plötzlicher, greller Stich: spitze elektrische Energie in hellem Gelbgrün, alles zieht sich für eine Sekunde scharf und eng zusammen.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      },
+      {
+        id: "wolle",
+        roemisch: "II",
+        name: "Kratzige Wolle",
+        farbe: "#f59e6c",
+        x: 1560, y: 620,
+        soundTyp: "wolle",
+        audioUrl: "",
+        kompassReferenz: [{ x: 0.62, y: 0.44 }, { x: 0.48, y: 0.56 }, { x: 0.72, y: 0.30 }],
+        textPrompt: "Hundert winzige, trockene Haken auf warmer Haut: verfilzte, widerspenstige Fasern in warmem Kupfer, Rostrot und unruhiger Reibung.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      },
+      {
+        id: "regen",
+        roemisch: "III",
+        name: "Asphalt nach Sommerregen",
+        farbe: "#67e8f9",
+        x: 1290, y: 1090,
+        soundTyp: "regen",
+        audioUrl: "",
+        kompassReferenz: [{ x: -0.40, y: -0.50 }, { x: -0.24, y: -0.62 }, { x: -0.54, y: -0.36 }],
+        textPrompt: "Feuchter, mineralischer Dunst steigt von dunklem Stein auf: weiche Schlieren aus kühlem Schieferblau, Silber und aufbrechender Wärme.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      },
+      {
+        id: "metall",
+        roemisch: "IV",
+        name: "Kaltes Metall",
+        farbe: "#93c5fd",
+        x: 470, y: 820,
+        soundTyp: "metall",
+        audioUrl: "",
+        kompassReferenz: [{ x: -0.78, y: 0.26 }, { x: -0.68, y: 0.38 }, { x: -0.82, y: 0.02 }],
+        textPrompt: "Sofortiger Wärmeentzug: kompromisslos glatte, dichte Oberfläche mit eisblauen Lichtkanten, still, präzise und kristallin.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      },
+      {
+        id: "wiese",
+        roemisch: "V",
+        name: "Frisch gemähte Wiese",
+        farbe: "#86efac",
+        x: 640, y: 310,
+        soundTyp: "wiese",
+        audioUrl: "",
+        kompassReferenz: [{ x: -0.18, y: -0.24 }, { x: 0.10, y: -0.36 }, { x: -0.05, y: -0.14 }],
+        textPrompt: "Ein feuchter, herber Luftzug voll Schnittfrische: helles Chlorophyll, gekappte Linien und ein klarer, belebender Sommerabend-Hauch.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      },
+      {
+        id: "wachs",
+        roemisch: "VI",
+        name: "Warmes Kerzenwachs",
+        farbe: "#fcd34d",
+        x: 2090, y: 820,
+        soundTyp: "wachs",
+        audioUrl: "",
+        kompassReferenz: [{ x: 0.76, y: -0.58 }, { x: 0.64, y: -0.68 }, { x: 0.82, y: -0.44 }],
+        textPrompt: "Zähes, goldenes Fließen ohne Eile: sanftes Bernsteinlicht, träge schmelzende Wärme, die sich wie eine weiche Haut schließt.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      },
+      {
+        id: "schnee",
+        roemisch: "VII",
+        name: "Knirschender Schnee",
+        farbe: "#bae6fd",
+        x: 1940, y: 310,
+        soundTyp: "schnee",
+        audioUrl: "",
+        kompassReferenz: [{ x: -0.82, y: 0.54 }, { x: -0.70, y: 0.66 }, { x: -0.88, y: 0.38 }],
+        textPrompt: "Trockenes, helles Bersten unter Druck: tausend winzige Eiskristalle in klirrendem Blauweiß, spröde, klar und lautlos gedämpft.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      },
+      {
+        id: "salz",
+        roemisch: "VIII",
+        name: "Meersalz auf der Haut",
+        farbe: "#7dd3fc",
+        x: 1300, y: 240,
+        soundTyp: "salz",
+        audioUrl: "",
+        kompassReferenz: [{ x: -0.26, y: 0.34 }, { x: -0.10, y: 0.44 }, { x: -0.40, y: 0.20 }],
+        textPrompt: "Feine, trockene Kristallspannung nach Wind und Sonne: helles Mineralweiß, leichtes Spannen und kühle Gischt-Reste.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      },
+      {
+        id: "kaffee",
+        roemisch: "IX",
+        name: "Gerösteter Kaffee",
+        farbe: "#d6a374",
+        x: 740, y: 1340,
+        soundTyp: "kaffee",
+        audioUrl: "",
+        kompassReferenz: [{ x: 0.58, y: 0.16 }, { x: 0.44, y: 0.28 }, { x: 0.68, y: -0.04 }],
+        textPrompt: "Dichte, dunkle Röstnoten mit trockenem Nachhall: schweres Mahagoni, samtige Tiefe und ein wacher, herber Kontrast.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      },
+      {
+        id: "samt",
+        roemisch: "X",
+        name: "Samt im Dunkeln",
+        farbe: "#c4b5fd",
+        x: 1850, y: 1330,
+        soundTyp: "samt",
+        audioUrl: "",
+        kompassReferenz: [{ x: 0.18, y: -0.82 }, { x: 0.34, y: -0.74 }, { x: 0.04, y: -0.88 }],
+        textPrompt: "Schwerelose, tiefe Weichheit, die jedes Licht schluckt: dunkles Pflaumenblau, dichter Flor und ein ruhiges, warmes Nachgeben.",
+        textKI:         { bildUrl: "" },
+        skizzenKI:      { bildUrl: "" },
+        fotoKI:         { bildUrl: "" },
+        skizzeOriginal: { bildUrl: "" },
+        fotoOriginal:   { bildUrl: "" }
+      }
+    ];
+
+    SINNES_DATENBANK.forEach((s, idx) => {
+      s.groesse = 168 + (idx % 3) * 8;
+      s.floatSpeed = 0.00068 + (idx % 4) * 0.00015;
+      s.phase = idx * 1.41;
+    });
+
+    /* ==========================================================================
+       3. PROZEDURALE ABSTRAKTE SINNES-KUNST (KEINE WÖRTLICHEN GEGENSTÄNDE)
+       ========================================================================== */
+    const artCache = new Map();
+
+    function getArtUrl(sense, key) {
+      if (sense[key] && sense[key].bildUrl) return sense[key].bildUrl;
+      const cacheKey = `${sense.id}__${key}`;
+      if (artCache.has(cacheKey)) return artCache.get(cacheKey);
+
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+
+      let seed = 23;
+      const str = sense.id + "_" + key;
+      for (let i = 0; i < str.length; i++) seed = (seed * 31 + str.charCodeAt(i)) % 999983;
+      const rand = () => {
+        seed = (seed * 48271) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      const w = 512, h = 512;
+
+      if (key === "skizzeOriginal") {
+        ctx.fillStyle = "#efeae1";
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 2000; i++) {
+          ctx.fillStyle = `rgba(30, 32, 36, ${rand() * 0.04})`;
+          ctx.fillRect(rand() * w, rand() * h, 1.5, 1.5);
+        }
+        ctx.strokeStyle = "rgba(24, 26, 30, 0.78)";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let i = 0; i < 56; i++) {
+          ctx.beginPath();
+          ctx.lineWidth = 0.8 + rand() * 2.2;
+          if (sense.soundTyp === "sauer" || sense.soundTyp === "schnee" || sense.soundTyp === "metall") {
+            const ang = (i / 56) * Math.PI * 2 + (rand() - 0.5) * 0.22;
+            ctx.moveTo(w / 2 + Math.cos(ang) * 20, h / 2 + Math.sin(ang) * 20);
+            ctx.lineTo(w / 2 + Math.cos(ang) * (105 + rand() * 135), h / 2 + Math.sin(ang) * (105 + rand() * 135));
+          } else if (sense.soundTyp === "wolle" || sense.soundTyp === "salz" || sense.soundTyp === "kaffee") {
+            let x = 60 + rand() * 390, y = 60 + rand() * 390;
+            ctx.moveTo(x, y);
+            for (let s = 0; s < 5; s++) {
+              x += (rand() - 0.5) * 72;
+              y += (rand() - 0.5) * 64;
+              ctx.lineTo(x, y);
+            }
+          } else {
+            const y0 = 40 + i * 7.8;
+            ctx.moveTo(24, y0);
+            ctx.bezierCurveTo(170, y0 + (rand() - 0.5) * 75, 340, y0 + (rand() - 0.5) * 75, 488, y0);
+          }
+          ctx.stroke();
+        }
+      } else if (key === "textKI") {
+        const g = ctx.createRadialGradient(w * 0.46, h * 0.46, 20, w * 0.5, h * 0.5, 300);
+        g.addColorStop(0, sense.farbe);
+        g.addColorStop(0.55, "#1b2e3d");
+        g.addColorStop(1, "#091017");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.globalCompositeOperation = "screen";
+        for (let i = 0; i < 8; i++) {
+          const rg = ctx.createRadialGradient(
+            w * (0.28 + rand() * 0.44), h * (0.28 + rand() * 0.44), 8, w * 0.5, h * 0.5, 220
+          );
+          rg.addColorStop(0, sense.farbe);
+          rg.addColorStop(1, "transparent");
+          ctx.globalAlpha = 0.14;
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.globalAlpha = 0.20;
+        ctx.strokeStyle = "#ffffff";
+        for (let r = 46; r < 240; r += 38) {
+          ctx.beginPath();
+          ctx.lineWidth = 1.2;
+          ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+      } else if (key === "skizzenKI") {
+        ctx.fillStyle = "#0a1118";
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 6; i++) {
+          const x = w * (0.18 + rand() * 0.64), y = h * (0.18 + rand() * 0.64);
+          const g = ctx.createRadialGradient(x, y, 6, x, y, 185);
+          g.addColorStop(0, sense.farbe);
+          g.addColorStop(1, "transparent");
+          ctx.globalAlpha = 0.34;
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < 68; i++) {
+          ctx.beginPath();
+          ctx.strokeStyle = i % 4 === 0 ? "#ffffff" : sense.farbe;
+          ctx.globalAlpha = 0.16 + rand() * 0.44;
+          ctx.lineWidth = 0.9 + rand() * 3.4;
+          let x = 70 + rand() * 370, y = 70 + rand() * 370;
+          ctx.moveTo(x, y);
+          for (let k = 0; k < 5; k++) {
+            x += (rand() - 0.5) * 104;
+            y += (rand() - 0.5) * 96;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.fillStyle = key === "fotoOriginal" ? "#151e26" : "#0c151e";
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 200; i++) {
+          const x = rand() * w, y = rand() * h, r = 10 + rand() * 62;
+          const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+          g.addColorStop(0, i % 3 === 0 ? "#ffffff" : sense.farbe);
+          g.addColorStop(1, "transparent");
+          ctx.globalAlpha = 0.03 + rand() * 0.085;
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 0.14;
+        for (let i = 0; i < 1400; i++) {
+          ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#000000";
+          ctx.fillRect(rand() * w, rand() * h, 1.8, 1.8);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      const url = c.toDataURL("image/png");
+      artCache.set(cacheKey, url);
+      return url;
+    }
+
+    /* ==========================================================================
+       4. WEB-AUDIO-ENGINE (LAUTERER RAUMKLANG + KOMPRESSOR + UNITY-GAIN ANALYSER)
+       ========================================================================== */
+    const AudioEngine = {
+      ctx: null,
+      sourceBus: null,
+      compressor: null,
+      masterGain: null,
+      analyser: null,
+      freqData: null,
+      timeData: null,
+      unlocked: false,
+      radarEnabled: true,
+      focusVolume: 0.75,
+      focusPlaying: false,
+      activeSenseId: null,
+      activeNodes: [],
+      timers: [],
+      htmlAudio: null,
+
+      unlock() {
+        if (!this.ctx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          this.ctx = new Ctx();
+
+          this.sourceBus = this.ctx.createGain();
+          this.sourceBus.gain.setValueAtTime(1.0, this.ctx.currentTime);
+
+          this.analyser = this.ctx.createAnalyser();
+          this.analyser.fftSize = 256;
+          this.analyser.smoothingTimeConstant = 0.72;
+          this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+          this.timeData = new Uint8Array(this.analyser.fftSize);
+
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
+          this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+          this.compressor.ratio.setValueAtTime(6, this.ctx.currentTime);
+          this.compressor.attack.setValueAtTime(0.005, this.ctx.currentTime);
+          this.compressor.release.setValueAtTime(0.18, this.ctx.currentTime);
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+
+          // Unity-Gain-Abzweig zum Analyser + sauber komprimierter Ausgang
+          this.sourceBus.connect(this.analyser);
+          this.sourceBus.connect(this.compressor);
+          this.compressor.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        this.unlocked = true;
+      },
+
+      setGain(level) {
+        if (!this.ctx || !this.masterGain) return;
+        this.masterGain.gain.setTargetAtTime(Math.max(0.0001, level), this.ctx.currentTime, 0.05);
+      },
+
+      clearSources() {
+        this.timers.forEach((id) => clearInterval(id));
+        this.timers = [];
+        if (this.htmlAudio) {
+          this.htmlAudio.pause();
+          this.htmlAudio = null;
+        }
+        const nodes = this.activeNodes;
+        this.activeNodes = [];
+        nodes.forEach((n) => {
+          try { if (typeof n.stop === "function") n.stop(); n.disconnect(); } catch (e) {}
+        });
+      },
+
+      stop() {
+        if (this.ctx && this.masterGain) {
+          this.masterGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05);
+        }
+        this.activeSenseId = null;
+        this.clearSources();
+      },
+
+      createNoiseBuffer(duration = 0.8) {
+        const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * duration), this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        return buf;
+      },
+
+      playSense(sense, gainLevel) {
+        if (!this.unlocked || !this.ctx) return;
+        if (this.activeSenseId === sense.id) {
+          this.setGain(gainLevel);
+          return;
+        }
+
+        this.clearSources();
+        this.activeSenseId = sense.id;
+        this.setGain(gainLevel);
+
+        if (sense.audioUrl) {
+          const audio = new Audio(sense.audioUrl);
+          audio.crossOrigin = "anonymous";
+          audio.loop = true;
+          const src = this.ctx.createMediaElementSource(audio);
+          src.connect(this.sourceBus);
+          this.htmlAudio = audio;
+          this.activeNodes.push(src);
+          audio.play().catch(() => {});
+          return;
+        }
+
+        const schedule = (fn, ms) => {
+          fn();
+          const id = setInterval(() => {
+            if (this.activeSenseId === sense.id) fn();
+          }, ms);
+          this.timers.push(id);
+        };
+
+        const typ = sense.soundTyp;
+        if (typ === "sauer") {
+          schedule(() => {
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(580 + Math.random() * 260, t);
+            osc.frequency.exponentialRampToValueAtTime(1820 + Math.random() * 380, t + 0.06);
+            osc.frequency.exponentialRampToValueAtTime(440, t + 0.22);
+            const flt = this.ctx.createBiquadFilter();
+            flt.type = "bandpass"; flt.frequency.setValueAtTime(1500, t); flt.Q.setValueAtTime(2.8, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.exponentialRampToValueAtTime(0.65, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+            osc.connect(flt); flt.connect(g); g.connect(this.sourceBus);
+            osc.start(t); osc.stop(t + 0.26);
+          }, 390);
+        } else if (typ === "wolle" || typ === "salz") {
+          const noiseBuf = this.createNoiseBuffer(0.5);
+          schedule(() => {
+            const t = this.ctx.currentTime;
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuf;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(typ === "salz" ? 2100 + Math.random() * 1400 : 1200 + Math.random() * 1100, t);
+            bp.Q.setValueAtTime(3.6, t);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.82, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+            src.connect(bp); bp.connect(g); g.connect(this.sourceBus);
+            src.start(t); src.stop(t + 0.18);
+          }, 215);
+        } else if (typ === "schnee") {
+          const noiseBuf = this.createNoiseBuffer(0.4);
+          schedule(() => {
+            const t = this.ctx.currentTime;
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuf;
+            const hp = this.ctx.createBiquadFilter();
+            hp.type = "highpass"; hp.frequency.setValueAtTime(2400 + Math.random() * 1400, t);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.exponentialRampToValueAtTime(0.9, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+            src.connect(hp); hp.connect(g); g.connect(this.sourceBus);
+            src.start(t); src.stop(t + 0.13);
+          }, 320);
+        } else if (typ === "metall") {
+          schedule(() => {
+            const t = this.ctx.currentTime;
+            [330, 892, 1485].forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+              osc.type = "sine"; osc.frequency.setValueAtTime(freq, t);
+              g.gain.setValueAtTime(0.001, t);
+              g.gain.exponentialRampToValueAtTime(idx === 0 ? 0.44 : 0.28, t + 0.01);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.56 - idx * 0.12);
+              osc.connect(g); g.connect(this.sourceBus);
+              osc.start(t); osc.stop(t + 0.60);
+            });
+          }, 620);
+        } else if (typ === "kaffee" || typ === "wachs" || typ === "samt") {
+          schedule(() => {
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+            osc.type = typ === "kaffee" ? "triangle" : "sine";
+            const baseF = typ === "samt" ? 132 : typ === "wachs" ? 196 : 164;
+            osc.frequency.setValueAtTime(baseF + Math.random() * 14, t);
+            osc.frequency.linearRampToValueAtTime(baseF * 1.18, t + 0.28);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.58, t + 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+            osc.connect(g); g.connect(this.sourceBus);
+            osc.start(t); osc.stop(t + 0.46);
+          }, 480);
+        } else {
+          // Sommerregen / Wiese: lebendige Tropfen- & Luft-Impulse
+          schedule(() => {
+            const t = this.ctx.currentTime;
+            const drop = this.ctx.createOscillator(), dg = this.ctx.createGain();
+            drop.type = "sine";
+            const f0 = 360 + Math.random() * 520;
+            drop.frequency.setValueAtTime(f0, t);
+            drop.frequency.exponentialRampToValueAtTime(f0 * 1.38, t + 0.09);
+            dg.gain.setValueAtTime(0.001, t);
+            dg.gain.exponentialRampToValueAtTime(0.62, t + 0.014);
+            dg.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            drop.connect(dg); dg.connect(this.sourceBus);
+            drop.start(t); drop.stop(t + 0.20);
+          }, 250);
+        }
+      }
+    };
+
+    /* ==========================================================================
+       5. GEMEINSAMER SCHALLWELLEN-RENDERER (ZWISCHENDING: EDEL, WEICH, LIVE!)
+       Zeichnet 4-5 hauchfeine konzentrische Glow-Ringe mit organischer
+       Live-Verformung direkt aus den AnalyserNode-Daten + sanfte Wellenpakete.
+       ========================================================================== */
+    function drawOrganicSoundWaves(ctx, cx, cy, baseR, colorHex, intensity, now, freqData, timeData, hasAudio) {
+      const rings = [10, 26, 44, 64, 84];
+      const steps = 120;
+
+      // Durchschnittliche Live-Energie für sanften Glow
+      let energy = 0;
+      if (hasAudio && freqData) {
+        let sum = 0;
+        for (let i = 0; i < 48; i++) sum += freqData[i];
+        energy = sum / (48 * 255);
+      }
+
+      rings.forEach((offset, idx) => {
+        ctx.beginPath();
+        const rBase = baseR + offset;
+        const isOuter = idx === rings.length - 1;
+
+        for (let i = 0; i <= steps; i++) {
+          const ang = (i / steps) * Math.PI * 2;
+          let mod = 0;
+          if (hasAudio && timeData && freqData) {
+            const td = (timeData[(i * 2) % timeData.length] - 128) / 128;
+            const fd = freqData[(i + idx * 7) % freqData.length] / 255;
+            // Weiche, kontinuierliche Sinus-Harmonische kombiniert mit Live-Audio
+            const smoothWave = Math.sin(ang * (3 + idx) + now * 0.0022 * (idx % 2 === 0 ? 1 : -1)) * (4 + energy * 16);
+            mod = (td * (18 - idx * 2.4) + fd * (11 - idx * 1.4) + smoothWave) * intensity;
+
+            // Symmetrische, sanfte Wellenpakete auf dem äußeren Ring (links & rechts)
+            if (isOuter) {
+              const packetEnv = Math.pow(Math.abs(Math.cos(ang)), 5);
+              mod += Math.sin(ang * 24 + now * 0.006) * packetEnv * (10 + energy * 24) * intensity;
+            }
+          } else {
+            // Langsame, lebendige Wellenbewegung auch wenn kein Sound läuft
+            const breathe = Math.sin(now * 0.00055 - idx * 0.72) * 3.0;
+            const wave1 = Math.sin(ang * (3 + (idx % 3)) + now * 0.00044 * (idx % 2 === 0 ? 1 : -1) + idx * 1.1) * (4.4 - idx * 0.48);
+            const wave2 = Math.cos(ang * (5 - (idx % 2)) - now * 0.00028 + idx * 0.65) * (2.2 - idx * 0.25);
+            mod = (breathe + wave1 + wave2) * Math.max(0.75, intensity);
+            if (isOuter) {
+              const packetEnv = Math.pow(Math.abs(Math.cos(ang)), 5);
+              mod += Math.sin(ang * 14 + now * 0.0014) * packetEnv * 4.5 * Math.max(0.75, intensity);
+            }
+          }
+
+          const r = rBase + mod;
+          const x = cx + Math.cos(ang) * r;
+          const y = cy + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+
+        const baseAlpha = hasAudio ? (0.50 - idx * 0.085) : (0.30 - idx * 0.048);
+        const alpha = Math.max(0.03, Math.min(0.82, baseAlpha * intensity));
+        const hexAlpha = Math.round(alpha * 255).toString(16).padStart(2, "0");
+
+        ctx.save();
+        if (hasAudio && idx < 2) {
+          ctx.shadowColor = colorHex;
+          ctx.shadowBlur = 10 + energy * 14;
+        }
+        ctx.strokeStyle = `${colorHex}${hexAlpha}`;
+        ctx.lineWidth = idx === 0 ? 1.55 : isOuter ? 1.15 : 0.95;
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    /* ==========================================================================
+       6. ZENTRALER ZUSTAND & 2D-RESONANZRAUM
+       ========================================================================== */
+    const VARIANTS = [
+      { key: "textKI",    blindLabel: "VARIANTE A", realLabel: "TEXT-KI",    originKey: "prompt",         badgeLabel: "Text-Vorlage" },
+      { key: "skizzenKI", blindLabel: "VARIANTE B", realLabel: "SKIZZEN-KI", originKey: "skizzeOriginal", badgeLabel: "Handskizze" },
+      { key: "fotoKI",    blindLabel: "VARIANTE C", realLabel: "FOTO-KI",    originKey: "fotoOriginal",   badgeLabel: "Originalfoto" }
+    ];
+
+    const RATING_TAGS = [
+      { label: "Körperlich spürbar", tip: "Löst sofort eine echte körperliche Reaktion oder Textur-Empfindung aus" },
+      { label: "Eigene Handschrift", tip: "Menschlicher Stil, Rhythmus oder Gestik bleiben deutlich erkennbar" },
+      { label: "Überraschend",       tip: "Unerwartete, kreative oder unkonventionelle visuelle Übersetzung" },
+      { label: "KI-glatt / generisch", tip: "Wirkt austauschbar, zu poliert oder wie typische Standard-KI-Ästhetik" },
+      { label: "Klischeehaft",       tip: "Bedient oberflächliche Standard-Assoziationen statt echter Tiefe" },
+      { label: "Unstimmig",          tip: "Passt gefühlt nicht zum Sinneseindruck oder bricht die Stimmung" }
+    ];
+
+    const state = {
+      mode: "space",
+      activeSense: null,
+      activeVariantIndex: 0,
+      showingImgA: true,
+      loupeActive: false,
+      radarPoint: null,
+      guessedSenseId: null,
+      showAllSenses: false,
+      suggestedSenseIds: [],
+      hintDismissed: false,
+      totalPanned: 0,
+      resetArmed: false,
+      results: new Map(),
+      ratings: new Map(),
+      discoveredOrigins: new Map()
+    };
+
+    function getUnratedCount(senseId) {
+      const rObj = state.ratings.get(senseId);
+      if (!rObj) return VARIANTS.length;
+      return VARIANTS.filter((v) => !(rObj[v.key] && rObj[v.key].score > 0)).length;
+    }
+
+    function isSenseComplete(senseId) {
+      return state.results.has(senseId) && getUnratedCount(senseId) === 0;
+    }
+
+    const spaceViewport = document.getElementById("spaceViewport");
+    const spaceWorld = document.getElementById("spaceWorld");
+    const fxCanvas = document.getElementById("spaceFxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    const miniCanvas = document.getElementById("minimapCanvas");
+    const miniCtx = miniCanvas.getContext("2d");
+
+    const cam = {
+      x: WORLD_W / 2,
+      y: WORLD_H / 2,
+      targetX: null,
+      targetY: null,
+      vx: 0,
+      vy: 0,
+      dragging: false,
+      movedDistance: 0,
+      lastX: 0,
+      lastY: 0,
+      pointerX: -9999,
+      pointerY: -9999
+    };
+
+    const dustParticles = Array.from({ length: 64 }, () => ({
+      x: Math.random() * WORLD_W,
+      y: Math.random() * WORLD_H,
+      r: 0.7 + Math.random() * 1.4,
+      depth: 0.14 + Math.random() * 0.25,
+      alpha: 0.08 + Math.random() * 0.22
+    }));
+
+    const bubbleDomMap = new Map();
+
+    function centerCamera(instant = false) {
+      if (instant) {
+        cam.x = WORLD_W / 2; cam.y = WORLD_H / 2;
+        cam.vx = 0; cam.vy = 0;
+        cam.targetX = null; cam.targetY = null;
+      } else {
+        cam.targetX = WORLD_W / 2; cam.targetY = WORLD_H / 2;
+      }
+    }
+
+    function clampCamera() {
+      cam.x = Math.max(240, Math.min(WORLD_W - 240, cam.x));
+      cam.y = Math.max(180, Math.min(WORLD_H - 180, cam.y));
+    }
+
+    function renderSpaceBubbles() {
+      spaceWorld.innerHTML = "";
+      bubbleDomMap.clear();
+
+      SINNES_DATENBANK.forEach((sense, i) => {
+        const completed = isSenseComplete(sense.id);
+        const el = document.createElement("div");
+        el.className = "space-bubble" + (completed ? " completed" : "");
+        el.style.setProperty("--b-size", `${sense.groesse || 174}px`);
+        el.style.setProperty("--b-dur", `${11 + (i % 5) * 1.5}s`);
+
+        const previewUrl = getArtUrl(sense, "skizzenKI");
+        el.innerHTML = `
+          <div class="bubble-aura">
+            <div class="bubble-core">
+              <img src="${previewUrl}" alt="Sinnes-Impuls" draggable="false" />
+            </div>
+          </div>
+          <div class="bubble-caption">
+            <span class="bubble-check">✓</span>
+            <span>${sense.name}</span>
+          </div>
+        `;
+
+        const aura = el.querySelector(".bubble-aura");
+        const img = el.querySelector(".bubble-core img");
+
+        aura.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (cam.movedDistance > 10) return;
+          AudioEngine.unlock();
+          openFocusMode(sense.id);
+        });
+
+        spaceWorld.appendChild(el);
+        bubbleDomMap.set(sense.id, { el, aura, img });
+      });
+    }
+
+    spaceViewport.addEventListener("pointerdown", (e) => {
+      AudioEngine.unlock();
+      cam.dragging = true;
+      cam.movedDistance = 0;
+      cam.targetX = null; cam.targetY = null;
+      cam.lastX = e.clientX; cam.lastY = e.clientY;
+      cam.vx = 0; cam.vy = 0;
+      spaceViewport.classList.add("grabbing");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      cam.pointerX = e.clientX;
+      cam.pointerY = e.clientY;
+      if (!cam.dragging || state.mode !== "space") return;
+      const dx = e.clientX - cam.lastX;
+      const dy = e.clientY - cam.lastY;
+      const step = Math.hypot(dx, dy);
+      cam.movedDistance += step;
+      state.totalPanned += step;
+      cam.x -= dx; cam.y -= dy;
+      cam.vx = -dx; cam.vy = -dy;
+      cam.lastX = e.clientX; cam.lastY = e.clientY;
+      clampCamera();
+
+      if (!state.hintDismissed && state.totalPanned > 70) {
+        state.hintDismissed = true;
+        document.getElementById("startHint").classList.add("dismissed");
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      cam.dragging = false;
+      spaceViewport.classList.remove("grabbing");
+    });
+
+    miniCanvas.addEventListener("click", (e) => {
+      const rect = miniCanvas.getBoundingClientRect();
+      cam.targetX = ((e.clientX - rect.left) / rect.width) * WORLD_W;
+      cam.targetY = ((e.clientY - rect.top) / rect.height) * WORLD_H;
+      if (!state.hintDismissed) {
+        state.hintDismissed = true;
+        document.getElementById("startHint").classList.add("dismissed");
+      }
+    });
+
+    function resizeFxCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxCanvas.width = window.innerWidth * dpr;
+      fxCanvas.height = window.innerHeight * dpr;
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawMinimap() {
+      const w = miniCanvas.width, h = miniCanvas.height;
+      miniCtx.clearRect(0, 0, w, h);
+      miniCtx.fillStyle = "rgba(8, 15, 22, 0.65)";
+      miniCtx.fillRect(0, 0, w, h);
+
+      SINNES_DATENBANK.forEach((s) => {
+        const mx = (s.x / WORLD_W) * w;
+        const my = (s.y / WORLD_H) * h;
+        const done = isSenseComplete(s.id);
+        miniCtx.beginPath();
+        miniCtx.arc(mx, my, done ? 3.4 : 2.4, 0, Math.PI * 2);
+        miniCtx.fillStyle = done ? s.farbe : "rgba(255,255,255,0.42)";
+        miniCtx.fill();
+      });
+
+      const vx = ((cam.x - window.innerWidth / 2) / WORLD_W) * w;
+      const vy = ((cam.y - window.innerHeight / 2) / WORLD_H) * h;
+      const vw = (window.innerWidth / WORLD_W) * w;
+      const vh = (window.innerHeight / WORLD_H) * h;
+      miniCtx.strokeStyle = "rgba(103, 232, 249, 0.74)";
+      miniCtx.lineWidth = 1.1;
+      miniCtx.strokeRect(vx, vy, vw, vh);
+    }
+
+    function getBubbleScreenPos(sense, now, vw, vh) {
+      const floatX = Math.sin(now * sense.floatSpeed + sense.phase) * 7;
+      const floatY = Math.cos(now * sense.floatSpeed * 0.85 + sense.phase) * 7;
+      return {
+        sx: (sense.x + floatX) - cam.x + vw / 2,
+        sy: (sense.y + floatY) - cam.y + vh / 2
+      };
+    }
+
+    function tickSpace(now) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      fxCtx.clearRect(0, 0, vw, vh);
+
+      dustParticles.forEach((p) => {
+        const sx = ((p.x - cam.x * p.depth) % vw + vw) % vw;
+        const sy = ((p.y - cam.y * p.depth) % vh + vh) % vh;
+        fxCtx.beginPath();
+        fxCtx.arc(sx, sy, p.r, 0, Math.PI * 2);
+        fxCtx.fillStyle = `rgba(215, 235, 248, ${p.alpha})`;
+        fxCtx.fill();
+      });
+
+      if (state.mode === "space") {
+        if (cam.targetX !== null && cam.targetY !== null) {
+          cam.x += (cam.targetX - cam.x) * 0.1;
+          cam.y += (cam.targetY - cam.y) * 0.1;
+          if (Math.hypot(cam.targetX - cam.x, cam.targetY - cam.y) < 1.5) {
+            cam.targetX = null; cam.targetY = null;
+          }
+          clampCamera();
+        } else if (!cam.dragging) {
+          cam.x += cam.vx; cam.y += cam.vy;
+          cam.vx *= 0.92; cam.vy *= 0.92;
+          clampCamera();
+        }
+
+        const isTouch = "ontouchstart" in window && cam.pointerX < -1000;
+        const probeX = isTouch ? vw / 2 : cam.pointerX;
+        const probeY = isTouch ? vh / 2 : cam.pointerY;
+
+        let activeSense = null;
+        let activeNorm = 0;
+        let activeCenter = null;
+
+        SINNES_DATENBANK.forEach((sense) => {
+          const dom = bubbleDomMap.get(sense.id);
+          if (!dom) return;
+
+          const { sx, sy } = getBubbleScreenPos(sense, now, vw, vh);
+          dom.el.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0)`;
+
+          const dist = Math.hypot(probeX - sx, probeY - sy);
+          const norm = Math.max(0, Math.min(1, 1 - dist / R_SOUND));
+          const scale = 1 + norm * 0.12;
+
+          dom.aura.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+          dom.img.style.filter = `grayscale(${Math.round((1 - norm) * 100)}%) opacity(${(0.60 + norm * 0.40).toFixed(2)})`;
+
+          if (norm > 0.05) {
+            dom.aura.style.borderColor = `rgba(255, 255, 255, ${(0.14 + norm * 0.42).toFixed(2)})`;
+            dom.aura.style.boxShadow = `0 18px 55px rgba(0,0,0,0.56), 0 0 ${(norm * 42).toFixed(0)}px ${sense.farbe}60`;
+          } else {
+            dom.aura.style.borderColor = "rgba(255, 255, 255, 0.13)";
+            dom.aura.style.boxShadow = "0 18px 52px rgba(0,0,0,0.54), inset 0 0 24px rgba(255,255,255,0.05)";
+          }
+
+          if (norm > activeNorm) {
+            activeNorm = norm;
+            activeSense = sense;
+            activeCenter = { sx, sy, r: ((sense.groesse || 174) / 2) * scale };
+          }
+        });
+
+        // SPÜRBAR LAUTERER RAUMKLANG (kubische Kurve bis ~0.58 Gain, sauber komprimiert)
+        if (activeSense && activeNorm > 0.02 && AudioEngine.radarEnabled) {
+          const cubicVol = Math.pow(activeNorm, 3.0) * 0.58;
+          AudioEngine.playSense(activeSense, cubicVol);
+        } else if (AudioEngine.activeSenseId) {
+          AudioEngine.stop();
+        }
+
+        // Pixelgenau zentrierte organische Live-Schallwellen im Raum
+        if (activeSense && activeNorm > 0.04 && activeCenter) {
+          let hasAudio = false;
+          if (AudioEngine.analyser && AudioEngine.radarEnabled && AudioEngine.unlocked && AudioEngine.activeSenseId) {
+            AudioEngine.analyser.getByteFrequencyData(AudioEngine.freqData);
+            AudioEngine.analyser.getByteTimeDomainData(AudioEngine.timeData);
+            hasAudio = true;
+          }
+          drawOrganicSoundWaves(
+            fxCtx, activeCenter.sx, activeCenter.sy, activeCenter.r,
+            activeSense.farbe, activeNorm, now,
+            AudioEngine.freqData, AudioEngine.timeData, hasAudio
+          );
+        }
+
+        drawMinimap();
+      }
+
+      requestAnimationFrame(tickSpace);
+    }
+
+    /* ==========================================================================
+       7. FOKUS-ANSICHT: 3-WEGE-DIAL, LINSE, BEWERTUNG & PFLICHT-SPERRE
+       ========================================================================== */
+    function describeWedge(cx, cy, rInner, rOuter, startDeg, endDeg) {
+      const rad = (d) => (d * Math.PI) / 180;
+      const x1 = cx + rOuter * Math.cos(rad(startDeg));
+      const y1 = cy + rOuter * Math.sin(rad(startDeg));
+      const x2 = cx + rOuter * Math.cos(rad(endDeg));
+      const y2 = cy + rOuter * Math.sin(rad(endDeg));
+      const x3 = cx + rInner * Math.cos(rad(endDeg));
+      const y3 = cy + rInner * Math.sin(rad(endDeg));
+      const x4 = cx + rInner * Math.cos(rad(startDeg));
+      const y4 = cy + rInner * Math.sin(rad(startDeg));
+      return `M ${x1} ${y1} A ${rOuter} ${rOuter} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${rInner} ${rInner} 0 0 0 ${x4} ${y4} Z`;
+    }
+
+    function renderDial() {
+      const sense = state.activeSense;
+      if (!sense) return;
+      const revealed = state.results.has(sense.id);
+      const group = document.getElementById("dialWedgesGroup");
+      group.innerHTML = "";
+
+      const startTotal = -64, endTotal = 64;
+      const step = (endTotal - startTotal) / VARIANTS.length;
+
+      document.getElementById("dialOuterArc").setAttribute(
+        "d", describeWedge(200, 200, 34, 194, startTotal, endTotal)
+      );
+
+      VARIANTS.forEach((v, idx) => {
+        const a0 = startTotal + idx * step;
+        const a1 = a0 + step;
+        const mid = (a0 + a1) / 2;
+        const pathD = describeWedge(200, 200, 36, 192, a0, a1);
+        document.getElementById(`wedgePath${idx}`).setAttribute("d", pathD);
+
+        const isSelected = idx === state.activeVariantIndex;
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "dial-wedge");
+        g.setAttribute("opacity", isSelected ? "1" : "0.78");
+
+        const img = document.createElementNS("http://www.w3.org/2000/svg", "image");
+        img.setAttribute("href", getArtUrl(sense, v.key));
+        img.setAttribute("x", "180"); img.setAttribute("y", "10");
+        img.setAttribute("width", "220"); img.setAttribute("height", "380");
+        img.setAttribute("preserveAspectRatio", "xMidYMid slice");
+        img.setAttribute("clip-path", `url(#wedgeClip${idx})`);
+
+        const tint = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        tint.setAttribute("d", pathD);
+        tint.setAttribute("fill", isSelected ? "rgba(242, 246, 250, 0.85)" : "rgba(12, 22, 30, 0.70)");
+        tint.setAttribute("stroke", "rgba(255,255,255,0.34)");
+        tint.setAttribute("stroke-width", "1.2");
+
+        const lx = 200 + 124 * Math.cos((mid * Math.PI) / 180);
+        const ly = 200 + 124 * Math.sin((mid * Math.PI) / 180) + 4;
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", lx.toFixed(1));
+        txt.setAttribute("y", ly.toFixed(1));
+        txt.setAttribute("class", "dial-label" + (isSelected ? "" : " light"));
+        txt.textContent = revealed ? v.realLabel : v.blindLabel;
+
+        g.appendChild(img);
+        g.appendChild(tint);
+        g.appendChild(txt);
+        g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectDialVariant(idx);
+        });
+        group.appendChild(g);
+      });
+
+      const targetAngle = startTotal + (state.activeVariantIndex + 0.5) * step;
+      document.getElementById("dialPivotGroup").style.transform = `rotate(${targetAngle}deg)`;
+    }
+
+    function selectDialVariant(idx) {
+      const sense = state.activeSense;
+      if (!sense) return;
+      state.activeVariantIndex = Math.max(0, Math.min(VARIANTS.length - 1, idx));
+      const v = VARIANTS[state.activeVariantIndex];
+
+      const nextUrl = getArtUrl(sense, v.key);
+      const imgA = document.getElementById("lensImgA");
+      const imgB = document.getElementById("lensImgB");
+      if (state.showingImgA) {
+        imgB.src = nextUrl; imgB.style.opacity = "1"; imgA.style.opacity = "0";
+      } else {
+        imgA.src = nextUrl; imgA.style.opacity = "1"; imgB.style.opacity = "0";
+      }
+      state.showingImgA = !state.showingImgA;
+
+      renderDial();
+      updateRevealOriginContent();
+      renderRatingModule();
+    }
+
+    function updateRevealOriginContent() {
+      const sense = state.activeSense;
+      if (!sense) return;
+      const v = VARIANTS[state.activeVariantIndex];
+      const layer = document.getElementById("revealOriginLayer");
+      const tag = document.getElementById("loupeTag");
+
+      if (v.originKey === "prompt") {
+        tag.textContent = "TEXT-PROMPT";
+        layer.innerHTML = `
+          <div class="origin-prompt-card">
+            <div class="origin-prompt-safe">
+              <span class="origin-prompt-tag">Ursprung · Text-Prompt</span>
+              <p class="origin-prompt-body">„${sense.textPrompt}“</p>
+            </div>
+          </div>
+        `;
+      } else if (v.originKey === "skizzeOriginal") {
+        tag.textContent = "HANDSKIZZE";
+        layer.innerHTML = `<img src="${getArtUrl(sense, "skizzeOriginal")}" alt="Original-Handskizze" />`;
+      } else {
+        tag.textContent = "ORIGINAL-FOTO";
+        layer.innerHTML = `<img src="${getArtUrl(sense, "fotoOriginal")}" alt="Original-Referenzfoto" />`;
+      }
+      updateRevealedOriginCard();
+    }
+
+    function updateRevealedOriginCard() {
+      const sense = state.activeSense;
+      const card = document.getElementById("revealedOriginCard");
+      if (!sense || !state.results.has(sense.id)) {
+        card.classList.remove("visible");
+        return;
+      }
+      const foundSet = state.discoveredOrigins.get(sense.id);
+      const v = VARIANTS[state.activeVariantIndex];
+      if (!foundSet || !foundSet.has(v.originKey)) {
+        card.classList.remove("visible");
+        return;
+      }
+      const eyebrow = document.getElementById("revealedOriginEyebrow");
+      const textEl = document.getElementById("revealedOriginText");
+      if (v.originKey === "prompt") {
+        eyebrow.textContent = "Entdeckte Vorlage · Text-Prompt";
+        textEl.textContent = `„${sense.textPrompt}“`;
+      } else if (v.originKey === "skizzeOriginal") {
+        eyebrow.textContent = "Entdeckte Vorlage · Eigene Handskizze";
+        textEl.textContent = `Analoge Linien- & Druck-Skizze als Struktur-Basis für „${sense.name}“.`;
+      } else {
+        eyebrow.textContent = "Entdeckte Vorlage · Eigenes Originalfoto";
+        textEl.textContent = `Haptische Makro-Aufnahme als Textur- & Licht-Referenz für „${sense.name}“.`;
+      }
+      card.classList.add("visible");
+    }
+
+    function renderDiscoveryBadges() {
+      const sense = state.activeSense;
+      const wrap = document.getElementById("discoveryBadges");
+      if (!sense) return;
+      const foundSet = state.discoveredOrigins.get(sense.id) || new Set();
+      wrap.innerHTML = VARIANTS.map((v, idx) => {
+        const isFound = foundSet.has(v.originKey);
+        return `<button type="button" class="disc-badge ${isFound ? "found" : ""}" data-badge-idx="${idx}">${isFound ? "✓" : "○"} ${v.badgeLabel}</button>`;
+      }).join("");
+
+      wrap.querySelectorAll(".disc-badge").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectDialVariant(Number(btn.dataset.badgeIdx));
+          if (!state.loupeActive) setLoupeActive(true);
+        });
+      });
+    }
+
+    function markCurrentOriginDiscovered() {
+      const sense = state.activeSense;
+      if (!sense) return;
+      const v = VARIANTS[state.activeVariantIndex];
+      if (!state.discoveredOrigins.has(sense.id)) state.discoveredOrigins.set(sense.id, new Set());
+      const set = state.discoveredOrigins.get(sense.id);
+      if (!set.has(v.originKey)) {
+        set.add(v.originKey);
+        renderDiscoveryBadges();
+      }
+      updateRevealedOriginCard();
+    }
+
+    // Pflicht-Bewertung & Zurück-Button Status
+    function updateFocusLockUI() {
+      const sense = state.activeSense;
+      if (!sense) return;
+      const backBtn = document.getElementById("focusBackBtn");
+      const backTxt = document.getElementById("focusBackText");
+      const stepDot = document.getElementById("focusStepDot");
+      const stepTxt = document.getElementById("focusStepText");
+
+      const submitted = state.results.has(sense.id);
+      const unrated = getUnratedCount(sense.id);
+
+      if (!BEWERTUNG_PFLICHT || (submitted && unrated === 0)) {
+        backBtn.classList.remove("locked");
+        backBtn.classList.add("unlocked");
+        backTxt.textContent = "✓ Weiter im Resonanzraum";
+        stepDot.classList.add("done");
+        stepTxt.textContent = "Abgeschlossen · Du kannst frei weitererkunden";
+      } else if (!submitted) {
+        backBtn.classList.add("locked");
+        backBtn.classList.remove("unlocked");
+        backTxt.textContent = "🔒 Erst einordnen & bewerten";
+        stepDot.classList.remove("done");
+        stepTxt.textContent = "Schritt 1 von 2 · Blind im Kompass einordnen";
+      } else {
+        backBtn.classList.add("locked");
+        backBtn.classList.remove("unlocked");
+        backTxt.textContent = unrated === 1 ? "🔒 Noch 1 Bild bewerten" : `🔒 Noch ${unrated} Bilder bewerten`;
+        stepDot.classList.remove("done");
+        stepTxt.textContent = `Schritt 2 von 2 · Alle 3 KI-Bilder bewerten (${3 - unrated}/3)`;
+      }
+    }
+
+    function pulseAttention(el) {
+      el.classList.remove("attention-pulse");
+      void el.offsetWidth;
+      el.classList.add("attention-pulse");
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => el.classList.remove("attention-pulse"), 1800);
+    }
+
+    function attemptReturnToSpace(force = false) {
+      if (!force && BEWERTUNG_PFLICHT && state.activeSense) {
+        if (!state.results.has(state.activeSense.id)) {
+          showToast("Bitte verorte zuerst dein Gefühl im Kompass & halte es fest.");
+          pulseAttention(document.getElementById("radarShell"));
+          return;
+        }
+        const unrated = getUnratedCount(state.activeSense.id);
+        if (unrated > 0) {
+          showToast(`Bitte bewerte noch ${unrated === 1 ? "1 KI-Bild" : unrated + " KI-Bilder"} (1–5), bevor du weiterziehst.`);
+          pulseAttention(document.getElementById("ratingModule"));
+          return;
+        }
+      }
+      returnToSpace();
+    }
+
+    // Vorgeschlagene Sinne (Chips)
+    function buildSuggestedSenses(sense) {
+      const others = SINNES_DATENBANK.filter((s) => s.id !== sense.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 5)
+        .map((s) => s.id);
+      state.suggestedSenseIds = [sense.id, ...others].sort(() => Math.random() - 0.5);
+    }
+
+    function renderSenseChips() {
+      const grid = document.getElementById("senseChipsGrid");
+      const list = state.showAllSenses
+        ? SINNES_DATENBANK
+        : state.suggestedSenseIds.map((id) => SINNES_DATENBANK.find((s) => s.id === id)).filter(Boolean);
+
+      const accent = state.radarPoint
+        ? getRadarColor(state.radarPoint.x, state.radarPoint.y)
+        : "rgb(103, 232, 249)";
+
+      grid.innerHTML = list.map((s) => {
+        const sel = state.guessedSenseId === s.id;
+        return `<button type="button" class="sense-chip ${sel ? "selected" : ""}" data-sense-id="${s.id}" style="--chip-accent:${accent};">${s.name}</button>`;
+      }).join("");
+
+      grid.querySelectorAll(".sense-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.guessedSenseId = state.guessedSenseId === btn.dataset.senseId ? null : btn.dataset.senseId;
+          renderSenseChips();
+        });
+      });
+
+      document.getElementById("toggleAllSensesBtn").textContent = state.showAllSenses
+        ? "Weniger zeigen"
+        : `Alle ${SINNES_DATENBANK.length} zeigen`;
+    }
+
+    // Bewertungs-Modul (Tabs + 1–5 + Ästhetik-Tags + Nächste-Variante-Button)
+    function ensureRatingObj(senseId) {
+      if (!state.ratings.has(senseId)) {
+        state.ratings.set(senseId, {
+          textKI:    { score: 0, tags: [] },
+          skizzenKI: { score: 0, tags: [] },
+          fotoKI:    { score: 0, tags: [] }
+        });
+      }
+      return state.ratings.get(senseId);
+    }
+
+    function renderRatingModule() {
+      const sense = state.activeSense;
+      if (!sense || !state.results.has(sense.id)) return;
+      const rObj = ensureRatingObj(sense.id);
+      const activeVar = VARIANTS[state.activeVariantIndex];
+      const activeData = rObj[activeVar.key];
+
+      // 3 Tabs (synchron zum Dial)
+      const tabsWrap = document.getElementById("ratingTabs");
+      tabsWrap.innerHTML = VARIANTS.map((v, idx) => {
+        const rated = rObj[v.key]?.score > 0;
+        return `
+          <button type="button" class="rating-tab-btn ${idx === state.activeVariantIndex ? "active" : ""}" data-tab-idx="${idx}">
+            <span class="tab-status-icon ${rated ? "done" : ""}">${rated ? "✓" : "○"}</span>
+            <span>${v.realLabel}</span>
+          </button>
+        `;
+      }).join("");
+
+      tabsWrap.querySelectorAll(".rating-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectDialVariant(Number(btn.dataset.tabIdx)));
+      });
+
+      document.getElementById("ratingQuestion").textContent =
+        `Wie gut trifft ${activeVar.realLabel} den Sinn „${sense.name}“?`;
+
+      // 1-5 Skala
+      const dotsWrap = document.getElementById("ratingDots");
+      dotsWrap.innerHTML = [1, 2, 3, 4, 5].map((n) => `
+        <button type="button" class="rating-dot-btn ${n <= activeData.score ? "filled" : ""}" data-score="${n}" aria-label="Bewertung ${n} von 5">${n}</button>
+      `).join("");
+
+      dotsWrap.querySelectorAll(".rating-dot-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeData.score = Number(btn.dataset.score);
+          renderRatingModule();
+          updateFocusLockUI();
+          updateProtocolCounter();
+          if (getUnratedCount(sense.id) === 0) {
+            showToast("Alle 3 Bilder bewertet! Du kannst jetzt weiter im Resonanzraum.");
+          } else {
+            showToast(`${activeVar.realLabel}: ${activeData.score} / 5 gespeichert`);
+          }
+        });
+      });
+
+      // Ästhetik-Merkmale mit Tooltips
+      const tagsWrap = document.getElementById("ratingTagsRow");
+      tagsWrap.innerHTML = RATING_TAGS.map((t) => {
+        const on = activeData.tags.includes(t.label);
+        return `<button type="button" class="rating-tag-btn ${on ? "active" : ""}" data-tag="${t.label}" title="${t.tip}">${t.label}</button>`;
+      }).join("");
+
+      tagsWrap.querySelectorAll(".rating-tag-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lbl = btn.dataset.tag;
+          const idx = activeData.tags.indexOf(lbl);
+          if (idx >= 0) activeData.tags.splice(idx, 1);
+          else activeData.tags.push(lbl);
+          renderRatingModule();
+        });
+      });
+
+      // Hilfsbutton: Nächste unbewertete Variante
+      const nextIdx = VARIANTS.findIndex((v, idx) => idx !== state.activeVariantIndex && !(rObj[v.key]?.score > 0));
+      const nextBtn = document.getElementById("nextUnratedBtn");
+      if (activeData.score > 0 && nextIdx >= 0) {
+        nextBtn.textContent = `Weiter zu ${VARIANTS[nextIdx].realLabel} →`;
+        nextBtn.dataset.nextIdx = String(nextIdx);
+        nextBtn.classList.add("visible");
+      } else {
+        nextBtn.classList.remove("visible");
+      }
+    }
+
+    document.getElementById("nextUnratedBtn").addEventListener("click", (e) => {
+      const idx = Number(e.currentTarget.dataset.nextIdx);
+      if (!Number.isNaN(idx)) selectDialVariant(idx);
+    });
+
+    // Enthüllungs-Linse
+    const mainLens = document.getElementById("mainLens");
+    const revealLayer = document.getElementById("revealOriginLayer");
+    const loupeRing = document.getElementById("loupeRing");
+
+    function moveLoupe(clientX, clientY) {
+      const rect = mainLens.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const r = window.innerWidth < 640 ? 62 : 72;
+      revealLayer.style.clipPath = `circle(${r}px at ${x}px ${y}px)`;
+      revealLayer.style.webkitClipPath = `circle(${r}px at ${x}px ${y}px)`;
+      loupeRing.style.left = `${x}px`;
+      loupeRing.style.top = `${y}px`;
+      loupeRing.style.opacity = "1";
+      markCurrentOriginDiscovered();
+    }
+
+    function hideLoupe() {
+      revealLayer.style.clipPath = "circle(0px at 50% 50%)";
+      revealLayer.style.webkitClipPath = "circle(0px at 50% 50%)";
+      loupeRing.style.opacity = "0";
+    }
+
+    function setLoupeActive(active) {
+      state.loupeActive = active;
+      document.getElementById("loupeToggleBtn").classList.toggle("active", active);
+      document.getElementById("loupeBtnText").textContent = active
+        ? "Linse aktiv — fahre über das Bild"
+        : "Enthüllungs-Linse aktivieren";
+
+      const bubbleBtn = document.getElementById("bubbleLoupeBtn");
+      bubbleBtn.classList.toggle("active", active);
+      bubbleBtn.setAttribute("aria-pressed", String(active));
+      document.getElementById("bubbleLoupeBtnText").textContent = active
+        ? "Linse: Aktiv"
+        : "Enthüllungs-Linse";
+
+      if (!active) hideLoupe();
+      else showToast("Fahre mit Maus oder Finger über das Bild");
+    }
+
+    mainLens.addEventListener("pointermove", (e) => { if (state.loupeActive) moveLoupe(e.clientX, e.clientY); });
+    mainLens.addEventListener("pointerdown", (e) => { if (state.loupeActive) moveLoupe(e.clientX, e.clientY); });
+    mainLens.addEventListener("pointerleave", () => { if (state.loupeActive) hideLoupe(); });
+
+    /* ==========================================================================
+       8. LIVE-SCHALLWELLEN IN DER FOKUS-ANSICHT (GLEICHER ORGANISCHER STIL)
+       ========================================================================== */
+    const fwCanvas = document.getElementById("focusWaveCanvas");
+    const fwCtx = fwCanvas.getContext("2d");
+
+    function resizeFocusWave() {
+      const rect = fwCanvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fwCanvas.width = rect.width * dpr;
+      fwCanvas.height = rect.height * dpr;
+      fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function tickFocusWave(now) {
+      if (state.mode === "focus" && fwCanvas.width > 0 && state.activeSense) {
+        const w = fwCanvas.clientWidth, h = fwCanvas.clientHeight;
+        const cx = w / 2, cy = h / 2;
+        const baseR = document.getElementById("mainLens").clientWidth / 2;
+        fwCtx.clearRect(0, 0, w, h);
+
+        const playing = Boolean(AudioEngine.focusPlaying && AudioEngine.analyser);
+        if (playing) {
+          AudioEngine.analyser.getByteTimeDomainData(AudioEngine.timeData);
+          AudioEngine.analyser.getByteFrequencyData(AudioEngine.freqData);
+        }
+
+        drawOrganicSoundWaves(
+          fwCtx, cx, cy, baseR,
+          state.activeSense.farbe, playing ? 1.0 : 0.72, now,
+          AudioEngine.freqData, AudioEngine.timeData, playing
+        );
+      }
+      requestAnimationFrame(tickFocusWave);
+    }
+
+    /* ==========================================================================
+       9. FARBADAPTIVER SINNES-KOMPASS + VERBLASSENDER KOMETENSCHWEIF (~1,1s)
+       ========================================================================== */
+    const radarCanvas = document.getElementById("radarCanvas");
+    const rCtx = radarCanvas.getContext("2d");
+    const radarTrail = [];
+    let radarDragging = false;
+
+    function resizeRadarCanvas() {
+      const rect = radarCanvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      radarCanvas.width = rect.width * dpr;
+      radarCanvas.height = rect.height * dpr;
+      rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function getRadarColor(nx, ny) {
+      const toRgb = (hex) => {
+        const n = parseInt(hex.replace("#", ""), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      };
+      const cT = toRgb(KOMPASS_ACHSEN.oben.farbe);
+      const cB = toRgb(KOMPASS_ACHSEN.unten.farbe);
+      const cL = toRgb(KOMPASS_ACHSEN.links.farbe);
+      const cR = toRgb(KOMPASS_ACHSEN.rechts.farbe);
+      const wx = (nx + 1) / 2, wy = (ny + 1) / 2;
+      const hm = cL.map((v, i) => v * (1 - wx) + cR[i] * wx);
+      const vm = cB.map((v, i) => v * (1 - wy) + cT[i] * wy);
+      const f = hm.map((v, i) => Math.round((v + vm[i]) / 2));
+      return `rgb(${f[0]}, ${f[1]}, ${f[2]})`;
+    }
+
+    function updateRadarPointer(e) {
+      const rect = radarCanvas.getBoundingClientRect();
+      const cx = rect.width / 2, cy = rect.height / 2;
+      const maxR = rect.width * 0.44;
+      let dx = e.clientX - rect.left - cx;
+      let dy = e.clientY - rect.top - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      state.radarPoint = {
+        x: Number((dx / maxR).toFixed(2)),
+        y: Number((-dy / maxR).toFixed(2))
+      };
+      radarTrail.push({ x: cx + dx, y: cy + dy, time: performance.now() });
+      if (radarTrail.length > 40) radarTrail.shift();
+      renderSenseChips();
+      document.getElementById("submitSenseBtn").disabled = false;
+    }
+
+    radarCanvas.addEventListener("pointerdown", (e) => {
+      if (state.activeSense && state.results.has(state.activeSense.id)) return;
+      radarDragging = true;
+      radarCanvas.setPointerCapture(e.pointerId);
+      updateRadarPointer(e);
+    });
+    radarCanvas.addEventListener("pointermove", (e) => { if (radarDragging) updateRadarPointer(e); });
+    radarCanvas.addEventListener("pointerup", () => { radarDragging = false; });
+
+    function tickRadar(now) {
+      if (state.mode === "focus" && radarCanvas.width > 0) {
+        const w = radarCanvas.clientWidth, h = radarCanvas.clientHeight;
+        const cx = w / 2, cy = h / 2, maxR = w * 0.44;
+        rCtx.clearRect(0, 0, w, h);
+
+        const col = state.radarPoint
+          ? getRadarColor(state.radarPoint.x, state.radarPoint.y)
+          : "rgb(103, 232, 249)";
+
+        const bg = rCtx.createRadialGradient(cx, cy, 4, cx, cy, maxR);
+        bg.addColorStop(0, col.replace("rgb", "rgba").replace(")", ", 0.19)"));
+        bg.addColorStop(0.7, "rgba(13, 24, 34, 0.36)");
+        bg.addColorStop(1, "rgba(9, 16, 23, 0.04)");
+        rCtx.fillStyle = bg;
+        rCtx.beginPath(); rCtx.arc(cx, cy, maxR, 0, Math.PI * 2); rCtx.fill();
+
+        [0.33, 0.66, 1].forEach((f, idx) => {
+          rCtx.beginPath();
+          rCtx.arc(cx, cy, maxR * f, 0, Math.PI * 2);
+          rCtx.strokeStyle = idx === 2
+            ? col.replace("rgb", "rgba").replace(")", ", 0.48)")
+            : "rgba(255, 255, 255, 0.1)";
+          rCtx.lineWidth = idx === 2 ? 1.4 : 0.9;
+          rCtx.stroke();
+        });
+
+        rCtx.beginPath();
+        rCtx.moveTo(cx - maxR, cy); rCtx.lineTo(cx + maxR, cy);
+        rCtx.moveTo(cx, cy - maxR); rCtx.lineTo(cx, cy + maxR);
+        rCtx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+        rCtx.lineWidth = 0.9;
+        rCtx.stroke();
+
+        // Kometenschweif (verschwindet nach 1100ms komplett & weich)
+        const LIFE = 1100;
+        while (radarTrail.length > 0 && now - radarTrail[0].time > LIFE) radarTrail.shift();
+        if (radarTrail.length > 1) {
+          for (let i = 1; i < radarTrail.length; i++) {
+            const p0 = radarTrail[i - 1], p1 = radarTrail[i];
+            const age = (now - p1.time) / LIFE;
+            const alpha = Math.max(0, (1 - age) * (i / radarTrail.length) * 0.78);
+            rCtx.beginPath();
+            rCtx.moveTo(p0.x, p0.y); rCtx.lineTo(p1.x, p1.y);
+            rCtx.strokeStyle = col.replace("rgb", "rgba").replace(")", `, ${alpha.toFixed(3)})`);
+            rCtx.lineWidth = 1.4 + (i / radarTrail.length) * 4.2;
+            rCtx.lineCap = "round";
+            rCtx.stroke();
+          }
+        }
+
+        // Referenz-Spur nach Abgabe
+        if (state.activeSense && state.results.has(state.activeSense.id)) {
+          (state.activeSense.kompassReferenz || []).forEach((rp) => {
+            const rx = cx + rp.x * maxR, ry = cy - rp.y * maxR;
+            rCtx.beginPath(); rCtx.arc(rx, ry, 4.5, 0, Math.PI * 2);
+            rCtx.fillStyle = "rgba(103, 232, 249, 0.36)"; rCtx.fill();
+            rCtx.strokeStyle = "rgba(255, 255, 255, 0.72)"; rCtx.lineWidth = 1; rCtx.stroke();
+          });
+        }
+
+        if (state.radarPoint) {
+          const px = cx + state.radarPoint.x * maxR;
+          const py = cy - state.radarPoint.y * maxR;
+          const glow = rCtx.createRadialGradient(px, py, 2, px, py, 22);
+          glow.addColorStop(0, "#ffffff");
+          glow.addColorStop(0.35, col);
+          glow.addColorStop(1, "transparent");
+          rCtx.fillStyle = glow;
+          rCtx.beginPath(); rCtx.arc(px, py, 22, 0, Math.PI * 2); rCtx.fill();
+          rCtx.beginPath(); rCtx.arc(px, py, 5.5, 0, Math.PI * 2);
+          rCtx.fillStyle = "#ffffff"; rCtx.fill();
+        }
+      }
+      requestAnimationFrame(tickRadar);
+    }
+
+    /* ==========================================================================
+       10. ÜBERGÄNGE, PROTOKOLL, EXPORT & LIVE-STUDIO
+       ========================================================================== */
+    function updateFocusAudioUI() {
+      const btn = document.getElementById("focusPlayBtn");
+      btn.classList.toggle("playing", AudioEngine.focusPlaying);
+      document.getElementById("focusPlayIcon").textContent = AudioEngine.focusPlaying ? "❚❚" : "▶";
+      document.getElementById("focusPlayLabel").textContent = AudioEngine.focusPlaying ? "Pausieren" : "Klang abspielen";
+    }
+
+    function updatePostSubmitUI(sense, entry) {
+      const pill = document.getElementById("guessFeedbackPill");
+      if (entry.guessedSenseId) {
+        if (entry.matched) {
+          pill.className = "guess-feedback-pill hit";
+          pill.textContent = `✓ Genau getroffen: ${sense.name}`;
+        } else {
+          pill.className = "guess-feedback-pill";
+          pill.textContent = `Dein Tipp: ${entry.guessedSenseName} · Gemeint war: ${sense.name}`;
+        }
+        pill.style.display = "inline-flex";
+      } else {
+        pill.style.display = "none";
+      }
+      document.getElementById("postSubmitSummary").textContent =
+        entry.note ? `Deine spontane Notiz: „${entry.note}“` : `Enthüllter Sinn: ${sense.name}.`;
+    }
+
+    function openFocusMode(senseId, autoEnableLens = false) {
+      const sense = SINNES_DATENBANK.find((s) => s.id === senseId);
+      if (!sense) return;
+
+      AudioEngine.stop();
+      AudioEngine.focusPlaying = false;
+      updateFocusAudioUI();
+
+      state.mode = "focus";
+      state.activeSense = sense;
+      state.activeVariantIndex = 0;
+      state.showAllSenses = false;
+      radarTrail.length = 0;
+
+      const existing = state.results.get(sense.id);
+      state.radarPoint = existing ? { x: existing.x, y: existing.y } : null;
+      state.guessedSenseId = existing ? existing.guessedSenseId : null;
+      buildSuggestedSenses(sense);
+
+      document.getElementById("mainTopBar").classList.add("dimmed");
+      spaceViewport.classList.add("in-focus");
+      document.getElementById("minimapWrap").classList.add("hidden");
+      document.getElementById("centerFab").classList.add("hidden");
+      document.getElementById("startHint").classList.add("dismissed");
+      document.getElementById("focusStage").classList.add("active");
+      document.getElementById("focusStage").scrollTop = 0;
+
+      document.getElementById("focusSenseTitle").textContent = existing ? sense.name : `Impuls ${sense.roemisch}`;
+      document.getElementById("focusSenseSub").textContent = existing
+        ? "Enthüllt · Bewerte alle 3 KI-Varianten & nutze die Enthüllungs-Linse"
+        : "Erkunde rechts die 3 Varianten & verorte dein Gefühl im Kompass";
+
+      document.getElementById("lensImgA").src = getArtUrl(sense, "textKI");
+      document.getElementById("lensImgA").style.opacity = "1";
+      document.getElementById("lensImgB").style.opacity = "0";
+      state.showingImgA = true;
+
+      document.getElementById("preSubmitArea").style.display = existing ? "none" : "flex";
+      document.getElementById("postSubmitArea").classList.toggle("visible", Boolean(existing));
+      document.getElementById("bubbleLoupeBtn").classList.toggle("visible", Boolean(existing));
+      document.getElementById("extraInput").value = "";
+      document.getElementById("submitSenseBtn").disabled = !state.radarPoint;
+
+      if (existing) updatePostSubmitUI(sense, existing);
+      else renderSenseChips();
+
+      renderDial();
+      updateRevealOriginContent();
+      renderDiscoveryBadges();
+      renderRatingModule();
+      updateFocusLockUI();
+      setLoupeActive(Boolean(existing && autoEnableLens));
+
+      setTimeout(() => {
+        resizeFocusWave();
+        resizeRadarCanvas();
+      }, 60);
+    }
+
+    function returnToSpace() {
+      AudioEngine.stop();
+      AudioEngine.focusPlaying = false;
+      state.mode = "space";
+      setLoupeActive(false);
+
+      document.getElementById("focusStage").classList.remove("active");
+      document.getElementById("mainTopBar").classList.remove("dimmed");
+      spaceViewport.classList.remove("in-focus");
+      document.getElementById("minimapWrap").classList.remove("hidden");
+      document.getElementById("centerFab").classList.remove("hidden");
+      renderSpaceBubbles();
+      updateProtocolCounter();
+    }
+
+    function updateProtocolCounter() {
+      const doneCount = SINNES_DATENBANK.filter((s) => isSenseComplete(s.id)).length;
+      document.getElementById("protocolCount").textContent = `(${doneCount}/${SINNES_DATENBANK.length})`;
+    }
+
+    function computeMethodStats() {
+      const stats = {
+        textKI:    { sum: 0, cnt: 0, tags: {} },
+        skizzenKI: { sum: 0, cnt: 0, tags: {} },
+        fotoKI:    { sum: 0, cnt: 0, tags: {} }
+      };
+      state.ratings.forEach((rObj) => {
+        ["textKI", "skizzenKI", "fotoKI"].forEach((k) => {
+          if (rObj[k]?.score > 0) {
+            stats[k].sum += rObj[k].score;
+            stats[k].cnt++;
+          }
+          (rObj[k]?.tags || []).forEach((t) => {
+            stats[k].tags[t] = (stats[k].tags[t] || 0) + 1;
+          });
+        });
+      });
+      const topTags = (obj) => {
+        const arr = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        return arr.length ? arr.map(([t, c]) => `${t} (${c})`).join(" · ") : "Noch keine Eindrucks-Tags";
+      };
+      return {
+        textKI:    { avg: stats.textKI.cnt ? stats.textKI.sum / stats.textKI.cnt : 0, top: topTags(stats.textKI.tags) },
+        skizzenKI: { avg: stats.skizzenKI.cnt ? stats.skizzenKI.sum / stats.skizzenKI.cnt : 0, top: topTags(stats.skizzenKI.tags) },
+        fotoKI:    { avg: stats.fotoKI.cnt ? stats.fotoKI.sum / stats.fotoKI.cnt : 0, top: topTags(stats.fotoKI.tags) },
+        totalRated: stats.textKI.cnt + stats.skizzenKI.cnt + stats.fotoKI.cnt
+      };
+    }
+
+    const backdrop = document.getElementById("overlayBackdrop");
+    const protocolModal = document.getElementById("protocolModal");
+    const studioDrawer = document.getElementById("studioDrawer");
+
+    function closeOverlays() {
+      backdrop.classList.remove("open");
+      protocolModal.classList.remove("open");
+      studioDrawer.classList.remove("open");
+      state.resetArmed = false;
+      document.getElementById("resetAllBtn").textContent = "Zurücksetzen";
+    }
+
+    function renderProtocolModal() {
+      const rows = Array.from(state.results.values());
+      const st = computeMethodStats();
+      const guessedCount = rows.filter((r) => r.guessedSenseId).length;
+      const hits = rows.filter((r) => r.matched).length;
+      const hitRate = guessedCount ? `${Math.round((hits / guessedCount) * 100)}%` : "—";
+      const doneCount = SINNES_DATENBANK.filter((s) => isSenseComplete(s.id)).length;
+
+      document.getElementById("protocolKpiGrid").innerHTML = `
+        <div class="protocol-kpi-card"><span class="protocol-kpi-val">${doneCount} / ${SINNES_DATENBANK.length}</span><span class="protocol-kpi-lbl">Abgeschlossene Sinne</span></div>
+        <div class="protocol-kpi-card"><span class="protocol-kpi-val">${hitRate}</span><span class="protocol-kpi-lbl">Blind-Trefferquote</span></div>
+        <div class="protocol-kpi-card"><span class="protocol-kpi-val">${st.totalRated}</span><span class="protocol-kpi-lbl">Bewertete KI-Bilder</span></div>
+      `;
+
+      const barBlock = (label, data, color) => `
+        <div class="method-bar-block">
+          <div class="method-bar-row">
+            <span style="color:var(--text-soft); font-weight:500;">${label}</span>
+            <div class="method-bar-track"><div class="method-bar-fill" style="width:${(data.avg / 5) * 100}%; background:${color};"></div></div>
+            <span style="text-align:right; color:var(--text-main);">${data.avg ? data.avg.toFixed(1) : "—"} / 5</span>
+          </div>
+          <div class="method-top-tags">Häufigste Eindrücke: ${data.top}</div>
+        </div>
+      `;
+
+      document.getElementById("methodCompareBox").innerHTML = `
+        <div style="font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent-cyan); font-weight:600;">Methoden-Vergleich (Ø Score &amp; Ästhetik-Eindrücke)</div>
+        ${barBlock("Text-KI", st.textKI, "linear-gradient(90deg, #67e8f9, #a5f3fc)")}
+        ${barBlock("Skizzen-KI", st.skizzenKI, "linear-gradient(90deg, #6ee7b7, #a7f3d0)")}
+        ${barBlock("Foto-KI", st.fotoKI, "linear-gradient(90deg, #fdba74, #fed7aa)")}
+      `;
+
+      const tbody = document.getElementById("protocolTableBody");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color: var(--text-dim); text-align: center; padding: 22px;">Noch keine Sinne abgeschlossen.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map((r) => {
+          const rObj = state.ratings.get(r.senseId) || {};
+          const sc = (k) => (rObj[k]?.score ? rObj[k].score : "–");
+          const tippText = r.guessedSenseName
+            ? `<span style="color:${r.matched ? "var(--accent-mint)" : "var(--text-soft)"}">${r.matched ? "✓ " : ""}${r.guessedSenseName}</span>`
+            : "—";
+          return `<tr>
+            <td><strong>${r.senseName}</strong></td>
+            <td>${tippText}</td>
+            <td>${r.x.toFixed(2)} / ${r.y.toFixed(2)}</td>
+            <td>${sc("textKI")} / ${sc("skizzenKI")} / ${sc("fotoKI")}</td>
+            <td>${r.note || "—"}</td>
+            <td><button type="button" class="inline-lens-link" data-jump-lens="${r.senseId}">Öffnen →</button></td>
+          </tr>`;
+        }).join("");
+
+        tbody.querySelectorAll("[data-jump-lens]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            closeOverlays();
+            openFocusMode(btn.dataset.jumpLens, true);
+          });
+        });
+      }
+    }
+
+    function populateStudioSelect() {
+      const sel = document.getElementById("stTargetSense");
+      sel.innerHTML = `<option value="__new__">+ Als neuen Sinn anlegen</option>` +
+        SINNES_DATENBANK.map((s) => `<option value="${s.id}">Überschreiben: ${s.name}</option>`).join("");
+    }
+
+    // Event-Bindings
+    document.getElementById("brandHomeBtn").addEventListener("click", () => centerCamera(false));
+    document.getElementById("spaceNavBtn").addEventListener("click", () => centerCamera(false));
+    document.getElementById("centerSpaceBtn").addEventListener("click", () => centerCamera(false));
+    document.getElementById("focusBackBtn").addEventListener("click", () => attemptReturnToSpace(false));
+
+    // Tastatur: Esc prüft Pflicht-Bewertung, Shift + Esc ist der Presenter-Notausgang
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (protocolModal.classList.contains("open") || studioDrawer.classList.contains("open")) {
+          closeOverlays();
+          return;
+        }
+        if (state.mode === "focus") {
+          if (e.shiftKey) {
+            showToast("Presenter-Notausgang aktiv");
+            returnToSpace();
+          } else {
+            attemptReturnToSpace(false);
+          }
+        }
+      }
+    });
+
+    document.getElementById("audioRadarToggleBtn").addEventListener("click", () => {
+      AudioEngine.unlock();
+      AudioEngine.radarEnabled = !AudioEngine.radarEnabled;
+      document.getElementById("audioRadarToggleBtn").classList.toggle("active", AudioEngine.radarEnabled);
+      document.getElementById("audioRadarLabel").textContent = AudioEngine.radarEnabled ? "Audio-Radar: Ein" : "Audio-Radar: Aus";
+      if (!AudioEngine.radarEnabled && state.mode === "space") AudioEngine.stop();
+      showToast(AudioEngine.radarEnabled ? "Audio-Radar aktiviert" : "Audio-Radar pausiert");
+    });
+
+    document.getElementById("focusPlayBtn").addEventListener("click", () => {
+      AudioEngine.unlock();
+      AudioEngine.focusPlaying = !AudioEngine.focusPlaying;
+      updateFocusAudioUI();
+      if (AudioEngine.focusPlaying && state.activeSense) {
+        AudioEngine.playSense(state.activeSense, AudioEngine.focusVolume * 0.72);
+      } else {
+        AudioEngine.stop();
+      }
+    });
+
+    document.getElementById("focusVolumeSlider").addEventListener("input", (e) => {
+      AudioEngine.focusVolume = Number(e.target.value) / 100;
+      if (AudioEngine.focusPlaying) AudioEngine.setGain(AudioEngine.focusVolume * 0.72);
+    });
+
+    document.getElementById("toggleAllSensesBtn").addEventListener("click", () => {
+      state.showAllSenses = !state.showAllSenses;
+      renderSenseChips();
+    });
+
+    document.getElementById("submitSenseBtn").addEventListener("click", () => {
+      if (!state.activeSense || !state.radarPoint) return;
+      const note = document.getElementById("extraInput").value.trim();
+      const guessedSense = state.guessedSenseId
+        ? SINNES_DATENBANK.find((s) => s.id === state.guessedSenseId)
+        : null;
+      const entry = {
+        senseId: state.activeSense.id,
+        senseName: state.activeSense.name,
+        guessedSenseId: state.guessedSenseId,
+        guessedSenseName: guessedSense ? guessedSense.name : "",
+        matched: Boolean(state.guessedSenseId && state.guessedSenseId === state.activeSense.id),
+        x: state.radarPoint.x,
+        y: state.radarPoint.y,
+        note
+      };
+      state.results.set(state.activeSense.id, entry);
+
+      document.getElementById("focusSenseTitle").textContent = state.activeSense.name;
+      document.getElementById("focusSenseSub").textContent =
+        "Enthüllt · Bewerte alle 3 KI-Varianten & nutze die Enthüllungs-Linse";
+      document.getElementById("preSubmitArea").style.display = "none";
+      updatePostSubmitUI(state.activeSense, entry);
+      document.getElementById("postSubmitArea").classList.add("visible");
+      document.getElementById("bubbleLoupeBtn").classList.add("visible");
+
+      renderDial();
+      renderDiscoveryBadges();
+      renderRatingModule();
+      updateFocusLockUI();
+      showToast("Enthüllt! Bewerte jetzt alle 3 KI-Bilder & teste die Linse.");
+    });
+
+    document.getElementById("loupeToggleBtn").addEventListener("click", () => setLoupeActive(!state.loupeActive));
+    document.getElementById("bubbleLoupeBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      setLoupeActive(!state.loupeActive);
+    });
+
+    document.getElementById("openProtocolBtn").addEventListener("click", () => {
+      renderProtocolModal();
+      backdrop.classList.add("open");
+      protocolModal.classList.add("open");
+    });
+    document.getElementById("closeProtocolBtn").addEventListener("click", closeOverlays);
+
+    document.getElementById("openStudioBtn").addEventListener("click", () => {
+      populateStudioSelect();
+      backdrop.classList.add("open");
+      studioDrawer.classList.add("open");
+    });
+    document.getElementById("closeStudioBtn").addEventListener("click", closeOverlays);
+    backdrop.addEventListener("click", closeOverlays);
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      if (!state.resetArmed) {
+        state.resetArmed = true;
+        document.getElementById("resetAllBtn").textContent = "Wirklich löschen?";
+        return;
+      }
+      state.results.clear();
+      state.ratings.clear();
+      state.discoveredOrigins.clear();
+      state.resetArmed = false;
+      document.getElementById("resetAllBtn").textContent = "Zurücksetzen";
+      updateProtocolCounter();
+      renderProtocolModal();
+      renderSpaceBubbles();
+      showToast("Alle Einträge wurden zurückgesetzt");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const st = computeMethodStats();
+      const header = [
+        "Sinn", "Getippter_Sinn", "Treffer", "Kompass_X", "Kompass_Y",
+        "Score_Text_KI", "Score_Skizzen_KI", "Score_Foto_KI",
+        "Eindruecke_Tags", "Notiz", "Linse_Enthuellt"
+      ];
+      const rows = Array.from(state.results.values()).map((r) => {
+        const found = state.discoveredOrigins.get(r.senseId)?.size || 0;
+        const rObj = state.ratings.get(r.senseId) || {};
+        const allTags = ["textKI", "skizzenKI", "fotoKI"]
+          .flatMap((k) => (rObj[k]?.tags || []).map((t) => `${k}:${t}`))
+          .join(", ");
+        return [
+          r.senseName, r.guessedSenseName || "", r.matched ? "Ja" : "Nein",
+          r.x, r.y,
+          rObj.textKI?.score || "", rObj.skizzenKI?.score || "", rObj.fotoKI?.score || "",
+          allTags, r.note || "", found
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";");
+      });
+      const avgRow = [
+        "DURCHSCHNITT", "", "", "", "",
+        st.textKI.avg ? st.textKI.avg.toFixed(2) : "",
+        st.skizzenKI.avg ? st.skizzenKI.avg.toFixed(2) : "",
+        st.fotoKI.avg ? st.fotoKI.avg.toFixed(2) : "",
+        "", "", ""
+      ].map((v) => `"${v}"`).join(";");
+      const csv = "\uFEFF" + [header.join(";"), ...rows, avgRow].join("\n");
+      downloadBlob(csv, "resonanzraum-auswertung.csv", "text/csv;charset=utf-8;");
+      showToast("Excel-CSV heruntergeladen");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = {
+        exportDatum: new Date().toISOString(),
+        kompassAchsen: KOMPASS_ACHSEN,
+        methodenVergleich: computeMethodStats(),
+        eintraege: Array.from(state.results.values()).map((r) => ({
+          ...r,
+          bewertungen: state.ratings.get(r.senseId) || null,
+          entdeckteVorlagen: Array.from(state.discoveredOrigins.get(r.senseId) || [])
+        }))
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), "resonanzraum-auswertung.json", "application/json");
+      showToast("JSON-Export heruntergeladen");
+    });
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function applyAxisLabels() {
+      document.getElementById("axisLabelTop").textContent = KOMPASS_ACHSEN.oben.label;
+      document.getElementById("axisLabelBottom").textContent = KOMPASS_ACHSEN.unten.label;
+      document.getElementById("axisLabelLeft").textContent = KOMPASS_ACHSEN.links.label;
+      document.getElementById("axisLabelRight").textContent = KOMPASS_ACHSEN.rechts.label;
+    }
+
+    document.getElementById("applyAxesBtn").addEventListener("click", () => {
+      KOMPASS_ACHSEN.oben.label = document.getElementById("stAxisTop").value.trim() || "spitz";
+      KOMPASS_ACHSEN.unten.label = document.getElementById("stAxisBottom").value.trim() || "weich";
+      KOMPASS_ACHSEN.links.label = document.getElementById("stAxisLeft").value.trim() || "kalt";
+      KOMPASS_ACHSEN.rechts.label = document.getElementById("stAxisRight").value.trim() || "glühend";
+      applyAxisLabels();
+      showToast("Kompass-Achsen aktualisiert");
+    });
+
+    function fileToUrl(id) {
+      const f = document.getElementById(id).files[0];
+      return f ? URL.createObjectURL(f) : "";
+    }
+
+    document.getElementById("studioForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const targetId = document.getElementById("stTargetSense").value;
+      const name = document.getElementById("stName").value.trim();
+      if (!name) return;
+
+      const media = {
+        textKI: fileToUrl("stImgText"),
+        skizzenKI: fileToUrl("stImgSketch"),
+        fotoKI: fileToUrl("stImgPhoto"),
+        skizzeOriginal: fileToUrl("stImgOrigSketch"),
+        fotoOriginal: fileToUrl("stImgOrigPhoto"),
+        audioUrl: fileToUrl("stAudioFile")
+      };
+
+      if (targetId !== "__new__") {
+        const s = SINNES_DATENBANK.find((item) => item.id === targetId);
+        if (s) {
+          s.name = name;
+          s.farbe = document.getElementById("stColor").value;
+          s.soundTyp = document.getElementById("stAudioType").value;
+          if (document.getElementById("stPrompt").value.trim()) s.textPrompt = document.getElementById("stPrompt").value.trim();
+          if (media.audioUrl) s.audioUrl = media.audioUrl;
+          ["textKI", "skizzenKI", "fotoKI", "skizzeOriginal", "fotoOriginal"].forEach((k) => {
+            if (media[k]) s[k].bildUrl = media[k];
+          });
+        }
+        showToast(`„${name}“ wurde aktualisiert`);
+      } else {
+        const count = SINNES_DATENBANK.length + 1;
+        SINNES_DATENBANK.push({
+          id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + count,
+          roemisch: String(count),
+          name,
+          farbe: document.getElementById("stColor").value,
+          x: 1300, y: 1460,
+          groesse: 174,
+          floatSpeed: 0.0008,
+          phase: count * 1.1,
+          soundTyp: document.getElementById("stAudioType").value,
+          audioUrl: media.audioUrl,
+          kompassReferenz: [{ x: 0.05, y: 0.1 }],
+          textPrompt: document.getElementById("stPrompt").value.trim() || "Eigener Text-Prompt.",
+          textKI:         { bildUrl: media.textKI },
+          skizzenKI:      { bildUrl: media.skizzenKI },
+          fotoKI:         { bildUrl: media.fotoKI },
+          skizzeOriginal: { bildUrl: media.skizzeOriginal },
+          fotoOriginal:   { bildUrl: media.fotoOriginal }
+        });
+        showToast(`„${name}“ wurde im Resonanzraum ergänzt`);
+      }
+
+      e.target.reset();
+      updateProtocolCounter();
+      closeOverlays();
+      renderSpaceBubbles();
+    });
+
+    document.getElementById("copyConfigBtn").addEventListener("click", () => {
+      const name = document.getElementById("stName").value.trim() || "Neuer Sinn";
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const snippet = `{
+  id: "${id}",
+  roemisch: "${SINNES_DATENBANK.length + 1}",
+  name: "${name}",
+  farbe: "${document.getElementById("stColor").value}",
+  x: 1300, y: 1460,
+  soundTyp: "${document.getElementById("stAudioType").value}",
+  audioUrl: "audio/${id}.mp3",
+  kompassReferenz: [{ x: 0.0, y: 0.0 }],
+  textPrompt: "${(document.getElementById("stPrompt").value.trim() || "Euer Text-Prompt...").replace(/"/g, '\\"')}",
+  textKI:         { bildUrl: "bilder/${id}_text.jpg" },
+  skizzenKI:      { bildUrl: "bilder/${id}_skizze.jpg" },
+  fotoKI:         { bildUrl: "bilder/${id}_foto.jpg" },
+  skizzeOriginal: { bildUrl: "bilder/${id}_orig_skizze.jpg" },
+  fotoOriginal:   { bildUrl: "bilder/${id}_orig_foto.jpg" }
+},`;
+      const ta = document.createElement("textarea");
+      ta.value = snippet;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Konfigurations-Block in die Zwischenablage kopiert");
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2700);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeFxCanvas();
+      resizeFocusWave();
+      resizeRadarCanvas();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      resizeFxCanvas();
+      applyAxisLabels();
+      updateProtocolCounter();
+      centerCamera(true);
+      renderSpaceBubbles();
+      requestAnimationFrame(tickSpace);
+      requestAnimationFrame(tickFocusWave);
+      requestAnimationFrame(tickRadar);
+    });
+  </script>
+</body>
+</html>
